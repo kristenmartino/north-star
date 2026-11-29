@@ -1,0 +1,12 @@
+{
+  "name": "north-star",
+  "private": true,
+  "description": "North Star: a phone-first study app for product, design and digital leadership (Chief Product, Chief Design and Chief Digital Officer chairs), published as a claude.ai artifact.",
+  "scripts": {
+    "build": "node build.js",
+    "record": "node build.js --record",
+    "test": "node build.js && node test.js"
+  },
+  "devDependencies": { "playwright": "1.63.0" },
+  "engines": { "node": ">=20" }
+}
