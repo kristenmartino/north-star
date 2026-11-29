@@ -1,0 +1,42 @@
+// Runs the Python twins and compares. Called by build.js before anything is built.
+//   numbers: every deck number within 1e-9 (relative), and every placeholder the content uses prints the same text.
+//   portfolio sim (NSN-1): validity of all 15,625 plans, every valid plan's value and score, the counts and the best plan.
+'use strict';
+const { execFileSync } = require('child_process');
+const path = require('path');
+const NJ = require('./numbers.js'), PF = require('./portfolio.js'), PFD = require('../data/portfolio.json');
+
+function py(file, input, args) { return JSON.parse(execFileSync('python3', ['-I', path.join(__dirname, file)].concat(args || []), { input: input || '', maxBuffer: 1 << 28, timeout: 600000 }).toString()); }
+
+function check(usedFormats) {
+  const errs = []; let n = 0;
+  // ---- deck numbers
+  const J = NJ.flat(NJ.compute()), P = py('numbers.py');
+  for (const k of new Set(Object.keys(J).concat(Object.keys(P)))) {
+    n++;
+    if (!(k in J) || !(k in P)) { errs.push('number ' + k + ' only in ' + (k in J ? 'JS' : 'Python')); continue; }
+    if (Math.abs(J[k] - P[k]) > 1e-9 * Math.max(1, Math.abs(P[k]))) errs.push('number ' + k + ': JS ' + J[k] + ' vs Python ' + P[k]);
+  }
+  const fm = (usedFormats || []).filter(u => u[0] in J);
+  if (fm.length) { const PF = py('numbers.py', JSON.stringify(fm), ['--fmt']);
+    for (const [k, f] of fm) { n++; if (NJ.fmt(J[k], f) !== PF[k + '|' + f]) errs.push('number ' + k + '|' + f + ' prints ' + NJ.fmt(J[k], f) + ' in JS and ' + PF[k + '|' + f] + ' in Python'); } }
+  // ---- portfolio sim (NSN-1): all 15,625 plans in both engines. Validity must agree for every plan; value and score
+  // must agree for every valid plan (the twin uses exact fractions); counts, the best plan and its uniqueness must agree.
+  const pv = PF.validate(PFD); if (pv.length) errs.push('portfolio data: ' + pv.join('; '));
+  const pRefs = PF.refs(PFD), PP = py('portfolio.py');
+  if (PP.n !== pRefs.n || PP.valid !== pRefs.valid) errs.push('portfolio: plan counts differ (JS ' + pRefs.n + '/' + pRefs.valid + ' valid, Python ' + PP.n + '/' + PP.valid + ')');
+  let pValid = 0;
+  for (const plan of PF.all()) { const key = plan.join(''), a = PF.play(PFD, plan), b = PP.plans[key]; n++;
+    if (!b) { errs.push('portfolio plan ' + key + ' missing in Python'); continue; }
+    if (a.valid !== b[0]) { errs.push('portfolio plan ' + key + ': valid in ' + (a.valid ? 'JS' : 'Python') + ' only'); continue; }
+    if (!a.valid) continue;
+    pValid++; n += 2;
+    if (Math.abs(a.value - b[1]) > 1e-6) errs.push('portfolio plan ' + key + ' value: JS ' + a.value + ' vs Python ' + b[1]);
+    if (Math.abs(PF.score(a, pRefs.v0, pRefs.vb) - b[2]) > 1e-9) errs.push('portfolio plan ' + key + ' score: JS ' + PF.score(a, pRefs.v0, pRefs.vb) + ' vs Python ' + b[2]); }
+  if (pValid !== pRefs.valid) errs.push('portfolio: compared ' + pValid + ' valid plans, expected ' + pRefs.valid);
+  n++; if (pRefs.best.plan.join('') !== PP.best.join('') || Math.abs(pRefs.vb - PP.bestValue) > 1e-6 || PP.ties !== 1 || pRefs.ties !== 1) errs.push('portfolio: best plan differs or is not unique (JS ' + pRefs.best.plan.join('') + ' x' + pRefs.ties + ', Python ' + PP.best.join('') + ' x' + PP.ties + ')');
+  if (pRefs.beat) errs.push('portfolio: ' + pRefs.beat + ' plans score above 100');
+  return { errs, n, portfolio: Object.assign(pRefs, { compared: pValid }) };
+}
+module.exports = { check };
+if (require.main === module) { const r = check(); console.log(r.errs.length ? r.errs.join('\n') : 'ok, ' + r.n + ' values'); }
