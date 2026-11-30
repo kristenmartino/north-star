@@ -7,14 +7,20 @@ Product, design and digital leadership study app: the Chief Product Officer, Chi
 - Routes use the dash form only (`#lane-chief-product-officer`, `#stage-ns-1-1`, `#run-nsn-1`).
 - Never rename or drop a published id. `build.js` refuses to build if an id in `published-ids.json` is missing. After a publish, run `node build.js --record`. Section ids are claimed only when a phase's outline is approved; until then a lane lists its topics as Planned, with no ids.
 - Lane names and all text use full titles. No bare colliding acronyms (CDO, CRO, CPO, CCO): all three chairs here collide (Chief Product Officer with People and Procurement; Chief Design and Chief Digital Officer with each other and with Data), so write the full title every time. The build checks lane names, blurbs and planned topics.
-- Role-plays: rules `guarded`, `noCoaching`, `noUnpromptedOffer` and scoring `outcomeAgreesWithScore`, `verifiedQuotes` are on. Learner label 'product leader' (proposed).
-- Id prefixes (proposed): Craft packets NS-n, runs NSN-n, role-plays NSL-n. Run Rate's RT-, RTN-, RTL-, RTD-, RTM- and the other apps' prefixes are in `TAKEN` in `build.js`.
+- Role-plays: rules `guarded`, `noCoaching`, `noUnpromptedOffer` and scoring `outcomeAgreesWithScore`, `verifiedQuotes` are on. Learner label 'product leader' (approved Nov 29).
+- Id prefixes (approved Nov 29): Craft packets NS-n, runs NSN-n, role-plays NSL-n. Run Rate's RT-, RTN-, RTL-, RTD-, RTM- and the other apps' prefixes are in `TAKEN` in `build.js`.
 - Level tags Director / VP / C-level on every item in a leveled lane; the filter is the saved preference `levels`.
 - Saving: study-kit's `save.createStore`; confirmations use the in-page dialog (`host.confirm`), never `window.confirm`.
 - New content: helper drafts; sources opened before writing, every claim tagged Read, Relayed or Inferred; blind check by a second model (record and fixes in `docs/`); all arithmetic in `math/`, JS checked against an independently written Python twin, text gets numbers only through placeholders; Draft label until Kristen reviews. No vendor diagrams copied.
 - Answer keys: the key is at most 1.3 × the longest distractor, strictly longest in at most 30% of a deck, and each letter is keyed 20–30% of the time.
 - Boundaries (link, never copy; check each address exists in the other repo): PM interview craft, product-sense cases and all metric formulas live in Dry Run (Decision 22); PSPO, SAFe and the PO and PM craft packets live in Inspect & Adapt; strategy, discovery, go-to-market and pricing decks live in Going Concern; the go-to-market motion choice lives in Run Rate (gm1); the CIO and CTO chairs, technology economics and board communication live in Blast Radius.
 - One branch per phase; open the pull request with `gh api` (`gh pr create` is refused); never push to main or force-push; publish from the branch; merge only on Kristen's word.
+
+## Content (Phase 1, Draft): the taster
+- Outline: `claude/north-star-phase1-proposal.md` (approved Nov 29).
+- Decks: `content/pom1.js` the product operating model (Chief Product Officer lane, section `chief-product-officer-operating-model`); `content/dio1.js` design in the org (Chief Design Officer lane, `chief-design-officer-design-in-the-org`). Each deck carries its own `sources`; `DECKCHECK=<id> node build.js` checks drafts.
+- The portfolio allocation sim NSN-1 (`#run-nsn-1`, section `chief-product-officer-portfolio-sim`): fictional Lattice Health, six bets, four quarters, $950,000 a quarter. Data `data/portfolio.json`, engine `math/portfolio.js` (per bet), twin `math/portfolio.py` (quarter by quarter, exact fractions); `math/check.js` compares all 15,625 plans on every build. Score 100 × (value − value of funding nothing) ÷ (best − that). Saved in `pf`.
+- Blind check record: `docs/blind-check-phase1.md`.
 
 ## Build and test
 ```sh

@@ -1,6 +1,9 @@
 // Click-tests build/index.html in headless Chrome: every screen at 360, 390 and 414 px in light and dark with no
-// horizontal overflow (study-kit's width helper), the lane picker, routes, the level filter, the theme switch, the in-page
+// horizontal overflow (study-kit's width helper), the lane picker, routes, the level filter, the theme switch, the decks in
+// the bank (shapes, every keyed answer marked Right, why-nots, cards, the level filter), the portfolio sim NSN-1 (reference
+// plans played through the page equal the engine, the budget block, a draft surviving a reload, abandon), the in-page
 // confirm dialog, persistence after a reload, and study-kit's idle-write check against a database stand-in that sorts keys.
+// The deck checks follow BANK.decks, so they run with lanes.js DECKS_ON false (no decks) or true (pom1 and dio1).
 // The stand-in lives in the test process (exposeBinding), so it survives the reload that plays the second device.
 // Native dialogs are stubbed to fail loudly: the claude.ai frame refuses window.confirm.
 // Run: node build.js && node test.js
@@ -9,6 +12,7 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = (() => { try { return require('playwright'); } catch (e) { return require('/opt/npm-tools/node_modules/playwright'); } })();
 const { overflow, shell, WIDTHS, SCHEMES } = require('./vendor/study-kit/widths.js');
+const PE = require('./math/portfolio.js');
 
 const SCRATCH = process.env.SCRATCH || require('os').tmpdir();
 // claude.ai serves the artifact body inside its own document; shell() reproduces that wrapper.
@@ -18,6 +22,9 @@ const file = path.join(SCRATCH, 'north-star-test.html');
 fs.writeFileSync(file, shell(body));
 const URL = 'file://' + file;
 const BANK = JSON.parse(/const BANK = (.*?);<\/script>/s.exec(html)[1]);
+const PFB = BANK.portfolio, PFD = PFB.data, PF_REFS = PE.refs(PFD), REF = k => PFB.ref.find(x => x.k === k);
+const OUTLINE = { pom1: [6, 15, 12], dio1: [5, 12, 10] };
+const BARE = t => /\b(CDO|CRO|CPO|CCO)\b/.test(String(t).replace(/\((CDO|CRO|CPO|CCO)\)/g, ''));
 const NO_NATIVE = () => { for (const k of ['alert', 'confirm', 'prompt']) window[k] = () => { throw new Error('native ' + k + ' called'); }; };
 
 let pass = 0; const fails = [];
@@ -41,26 +48,51 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
   };
   const fit = async (page, label) => { const r = await overflow(page); ok(r.ok, 'overflow ' + label + ' ' + JSON.stringify(r)); };
   const act = (page, a, id) => page.locator('[data-act="' + a + '"]' + (id ? '[data-id="' + id + '"]' : '')).first().click();
+  const go = async (page, hash, sel) => { if (hash && page.url() === URL + hash) await page.goto(URL); await page.goto(URL + hash); await page.waitForSelector(sel || '.playtop, .mast'); };
+  // Plays a plan (six stops) through the page, quarter by quarter; returns the debrief score text.
+  const playPlan = async (page, plan, opts) => {
+    await go(page, '', '.lanebtn'); await go(page, '#run-nsn-1', '[data-act="pf-start"], .bet');
+    if (await page.locator('[data-act="pf-start"]').count()) await act(page, 'pf-start');
+    for (let q = 1; q <= 4; q++) {
+      await page.waitForSelector('.bet');
+      for (let i = 0; i < PFD.bets.length; i++) { const b = PFD.bets[i], t = page.locator('[data-act="pf-fund"][data-id="' + b.id + '"][data-v="' + (plan[i] > q ? 1 : 0) + '"]'); if (await t.count()) await t.click(); }
+      if (opts && opts.reloadAt === q) { await page.reload(); await page.waitForSelector('.bet');
+        ok((await page.locator('.playtop .meta').textContent()) === 'Quarter ' + q + ' of 4', 'portfolio: a reload mid-run keeps quarter ' + q);
+        ok((await page.locator('[data-act="pf-fund"][aria-pressed="true"]').evaluateAll(b => b.map(x => x.dataset.id + x.dataset.v))).join() === PFD.bets.map((b, i) => [b, i]).filter(([b, i]) => (plan[i] >= q)).map(([b, i]) => b.id + (plan[i] > q ? 1 : 0)).join(), 'portfolio: a reload keeps this quarter\'s fund and stop choices'); }
+      await act(page, 'pf-lock');
+    }
+    await page.waitForSelector('#pf-score');
+    return (await page.locator('#pf-score .v').first().textContent()).trim();
+  };
 
   // ---- 1. every screen, every width, both themes (system scheme and the forced opposite theme)
+  const lessonIds = [].concat(...BANK.decks.map(d => d.lessons.map(l => l.id)));
   for (const w of WIDTHS) for (const scheme of SCHEMES) {
     const { ctx, page } = await newPage({ viewport: { width: w, height: 800 }, colorScheme: scheme });
     const tag = w + ' ' + scheme;
-    await page.goto(URL); await page.waitForSelector('.lanebtn');
-    await fit(page, tag + ' home');
-    await page.goto(URL + '#lane-chief-product-officer'); await page.waitForSelector('.planrow');
-    await fit(page, tag + ' Chief Product Officer lane');
+    await go(page, '', '.lanebtn'); await fit(page, tag + ' home');
+    await go(page, '#lane-chief-product-officer', '.secrow'); await fit(page, tag + ' Chief Product Officer lane');
+    await go(page, '#lane-chief-design-officer', '.secrow'); await fit(page, tag + ' Chief Design Officer lane');
     await page.evaluate(() => window.__ns.host.confirm('Abandon this run?', 'Your choices so far are discarded.', 'Abandon', () => {}));
     await page.waitForSelector('.cfm'); await fit(page, tag + ' confirm dialog');
     await page.keyboard.press('Escape');
     await page.goto(URL + '#craft'); await page.waitForTimeout(150); await fit(page, tag + ' craft list');
     await page.goto(URL + '#sims'); await page.waitForTimeout(150); await fit(page, tag + ' sims list');
-    await page.goto(URL); await page.waitForSelector('.lanebtn');
+    for (const d of BANK.decks) {
+      await go(page, '#deck-' + d.id, '.itemrow'); await fit(page, tag + ' deck ' + d.id);
+      await go(page, '#cards-' + d.id, '.flash'); await act(page, 'card-flip'); await fit(page, tag + ' cards ' + d.id);
+      await go(page, '#practice-' + d.id, '.opt'); await page.locator('.opt').first().click(); await fit(page, tag + ' practice ' + d.id);
+    }
+    for (const id of lessonIds) { await go(page, '#lesson-' + id, '.prose'); if (await page.locator('.opt').count()) await page.locator('.opt').first().click(); await fit(page, tag + ' lesson ' + id); }
+    await go(page, '#run-nsn-1', '[data-act="pf-start"]'); await fit(page, tag + ' portfolio briefing');
+    await act(page, 'pf-start'); await page.waitForSelector('.bet'); await fit(page, tag + ' portfolio quarter 1, over budget');
+    await playPlan(page, REF('best').plan); await fit(page, tag + ' portfolio debrief');
+    await go(page, '', '.lanebtn');
     await act(page, 'theme', scheme === 'dark' ? 'light' : 'dark');
     ok(await page.evaluate(() => document.documentElement.getAttribute('data-theme')) === (scheme === 'dark' ? 'light' : 'dark'), tag + ' theme switch sets data-theme');
     await fit(page, tag + ' home, forced other theme');
-    await page.goto(URL + '#lane-chief-product-officer'); await page.waitForSelector('.planrow');
-    await fit(page, tag + ' Chief Product Officer lane, forced other theme');
+    for (const h of ['#lane-chief-product-officer', '#lane-chief-design-officer', '#run-nsn-1'].concat(BANK.decks.map(d => '#deck-' + d.id), lessonIds.slice(0, 2).map(id => '#lesson-' + id))) { await go(page, h); await fit(page, tag + ' forced other theme ' + h); }
+    await go(page, '#run-nsn-1', '[data-act="pf-debrief"]'); await act(page, 'pf-debrief'); await page.waitForSelector('#pf-score'); await fit(page, tag + ' portfolio debrief, forced other theme');
     await ctx.close();
   }
 
@@ -71,13 +103,13 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     ok(/North Star/.test(await page.locator('.brand').textContent()), 'brand reads North Star');
     const lanes = await page.locator('.lanebtn').evaluateAll(b => b.map(x => ({ id: x.dataset.id, off: x.disabled, t: x.textContent })));
     ok(lanes.map(l => l.id).join() === 'chief-product-officer,chief-design-officer,chief-digital-officer', 'lane order ' + lanes.map(l => l.id).join());
-    ok(lanes.filter(l => !l.off).map(l => l.id).join() === 'chief-product-officer', 'only the Chief Product Officer lane is open');
-    ok(lanes.filter(l => l.off).length === 2 && lanes.filter(l => l.off).every(l => /Later$/.test(l.t)), 'the other two lanes show Later');
+    ok(lanes.filter(l => !l.off).map(l => l.id).join() === 'chief-product-officer,chief-design-officer', 'Phase 1: the Chief Product Officer and Chief Design Officer lanes are open');
+    ok(lanes.filter(l => l.off).length === 1 && lanes.filter(l => l.off).every(l => /Later$/.test(l.t)), 'the Chief Digital Officer lane shows Later');
     const names = ['Chief Product Officer', 'Chief Design Officer', 'Chief Digital Officer'];
     ok(names.every((n, i) => lanes[i].t.indexOf(n) === 0), 'lane names use full titles');
     const text = await page.locator('main').textContent();
     ok(!/\b(CDO|CRO|CPO|CCO)\b/.test(text.replace(/\((CDO|CRO|CPO|CCO)\)/g, '')), 'no bare colliding acronyms on the home screen');
-    await page.locator('.lanebtn[data-id="chief-design-officer"]').click({ force: true }); await page.waitForTimeout(100);
+    await page.locator('.lanebtn[data-id="chief-digital-officer"]').click({ force: true }); await page.waitForTimeout(100);
     ok(await page.locator('.lanebtn').count() === 3, 'a Later lane does not open');
     await page.goto(URL + '#lane-chief-digital-officer'); await page.waitForSelector('.lanebtn');
     ok(await page.locator('.planrow').count() === 0, 'route to a Later lane falls back to the lane picker');
@@ -85,9 +117,12 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     await act(page, 'lane', 'chief-product-officer'); await page.waitForSelector('.planrow');
     ok(/#lane-chief-product-officer$/.test(page.url()), 'opening the Chief Product Officer lane sets #lane-chief-product-officer');
     ok(await page.locator('.planrow').count() === BANK.planned['chief-product-officer'].length, 'planned topics listed (' + BANK.planned['chief-product-officer'].length + ')');
-    ok(await page.locator('.secrow[id]').count() === 0, 'Phase 0: no built sections, so no section ids on the page');
-    const p1 = await page.locator('.planrow').evaluateAll(r => r.filter(x => /Phase 1$/.test(x.querySelector('.soon').textContent)).map(x => x.querySelector('b').textContent));
-    ok(p1.join('|') === 'The product operating model|Product portfolio allocation', 'Phase 1 topics in the Chief Product Officer lane: ' + p1.join('|'));
+    const secIds = l => (BANK.sections[l] || []).map(x => l + '-' + x.id).join();
+    ok((await page.locator('.secrow[id]').evaluateAll(r => r.map(x => x.id))).join() === secIds('chief-product-officer') && /chief-product-officer-portfolio-sim$/.test(secIds('chief-product-officer')), 'Chief Product Officer sections and ids: ' + secIds('chief-product-officer'));
+    ok(BANK.decks.length === 0 || secIds('chief-product-officer') === 'chief-product-officer-operating-model,chief-product-officer-portfolio-sim', 'with the decks switched on, the operating model deck comes first');
+    ok(await page.locator('a.itemrow[href="#run-nsn-1"]').count() === 1, 'the lane lists the portfolio sim');
+    ok(await page.locator('.planrow .soon').evaluateAll(r => r.every(x => !/Phase 1$/.test(x.textContent))), 'no Phase 1 row left in Planned');
+    for (const d of BANK.decks) ok(await page.locator('a.itemrow[href="#deck-' + d.id + '"]').count() === (d.lane === 'chief-product-officer' ? 1 : 0), 'the lane lists the decks of its own lane (' + d.id + ')');
     const laneText = await page.locator('main').textContent();
     ok(!/\b(CDO|CRO|CPO|CCO)\b/.test(laneText.replace(/\((CDO|CRO|CPO|CCO)\)/g, '')), 'no bare colliding acronyms on the lane screen');
     // level filter: all three on by default; turn one off; the last one cannot be turned off; survives a reload
@@ -119,13 +154,103 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     await act(page, 'home'); await page.waitForSelector('.lanebtn');
     ok(/last visited/.test(await page.locator('.lanebtn[data-id="chief-product-officer"]').textContent()), 'home marks the last lane');
     ok(/Saved on this device/.test(await page.locator('#prefs-saved').textContent()), 'save line without Claude');
-    ok(BANK.craft.length === 0 && BANK.runs.length === 0 && BANK.roleplays.length === 0, 'Phase 0: no content');
+    ok(BANK.craft.length === 0 && BANK.runs.length === 0 && BANK.roleplays.length === 0, 'Phase 1: no Craft packets or role-plays yet');
+    await go(page, '#lane-chief-design-officer', '.planrow');
+    ok((await page.locator('.secrow[id]').evaluateAll(r => r.map(x => x.id))).join() === secIds('chief-design-officer'), 'Chief Design Officer sections and ids: ' + (secIds('chief-design-officer') || 'none until the decks are switched on'));
+    ok(BANK.decks.length === 0 || secIds('chief-design-officer') === 'chief-design-officer-design-in-the-org', 'with the decks switched on, the design lane holds the design in the org deck');
+    ok(!BARE(await page.locator('main').textContent()), 'no bare colliding acronyms on the design lane');
     ok(BANK.kitVersion === 'v0.2.3', 'study-kit pinned to v0.2.3');
     ok(BANK.prefix.craft === 'NS' && BANK.prefix.run === 'NSN' && BANK.prefix.rp === 'NSL', 'id prefixes NS, NSN, NSL');
     await page.goto(URL + '#sims'); await page.waitForTimeout(150);
     ok(/Simulations/.test(await page.locator('.playtop .ttl').textContent()), '#sims opens the Simulations list');
     await page.goto(URL + '#craft'); await page.waitForTimeout(150);
     ok(await page.locator('.playtop .ttl').count() === 1, '#craft opens the Craft list');
+    await ctx.close();
+  }
+
+  // ---- 2b. decks: shapes, keyed answers, why-nots, cards, level filter (whatever decks the bank holds)
+  {
+    const { ctx, page } = await newPage();
+    ok(BANK.decks.every(d => OUTLINE[d.id]), 'every deck in the bank has an approved outline');
+    for (const d of BANK.decks) { const n = OUTLINE[d.id]; ok(d.lessons.length === n[0] && d.questions.length === n[1] && d.cards.length === n[2], 'deck ' + d.id + ' has the approved shape ' + n.join('/')); }
+    let right = 0, total = 0;
+    for (const d of BANK.decks) for (const l of d.lessons) {
+      await go(page, '#lesson-' + l.id, '.prose');
+      const txt = await page.locator('main').textContent();
+      ok(!BARE(txt), 'no bare colliding acronym on lesson ' + l.id);
+      ok(await page.locator('.src li').count() >= l.sources.length + l.links.length, 'lesson ' + l.id + ' lists its sources and links');
+      for (const q of d.questions.filter(q => q.lesson === l.id)) {
+        total++;
+        await page.locator('[data-act="pick"][data-id="' + q.id + '"][data-j="' + q.answer + '"]').click();
+        if (/Right/.test(await page.locator('#q-' + q.id.toLowerCase() + ' .verdict').textContent())) right++;
+      }
+    }
+    const nq = BANK.decks.reduce((a, d) => a + d.questions.length, 0);
+    ok(total === nq && right === nq, 'every keyed answer is marked Right (' + right + ' of ' + total + ')');
+    for (const d of BANK.decks) {
+      const q1 = d.questions[0], wrong = (q1.answer + 1) % 4;
+      await go(page, '#lesson-' + q1.lesson, '.opt'); await page.reload(); await page.waitForSelector('.opt');
+      await page.locator('[data-act="pick"][data-id="' + q1.id + '"][data-j="' + wrong + '"]').click();
+      ok((await page.locator('#q-' + q1.id.toLowerCase()).textContent()).indexOf(q1.whyNot[wrong]) !== -1, d.id + ': a wrong pick shows its why-not');
+      await go(page, '#deck-' + d.id, '.itemrow');
+      ok(/right \(last try\)/.test(await page.locator('.stat').textContent()), d.id + ': the deck screen shows progress');
+      await act(page, 'level', 'director'); await act(page, 'level', 'vp');
+      const shown = await page.locator('a.itemrow').evaluateAll(a => a.map(x => x.getAttribute('href')));
+      ok(JSON.stringify(shown) === JSON.stringify(d.lessons.filter(l => l.levels.indexOf('c-level') !== -1).map(l => '#lesson-' + l.id)), d.id + ': C-level only shows only C-level lessons');
+      await act(page, 'level', 'director'); await act(page, 'level', 'vp');
+      await go(page, '#cards-' + d.id, '.flash'); await act(page, 'card-flip');
+      ok((await page.locator('.flash .back').textContent()) === d.cards[0].back, d.id + ': the first card flips to its back');
+      await act(page, 'card-mark', 'got');
+      ok(await page.evaluate(id => (window.__ns.decks.get(id) || {}).mark, d.cards[0].id) === 'got', d.id + ': Got it is saved');
+      await go(page, '#practice-' + d.id, '.opt');
+      for (let i = 0; i < Math.min(10, d.questions.length); i++) { await page.locator('.opt').first().click(); await act(page, 'pnext'); }
+      ok(/of \d+ right/.test(await page.locator('main h2').first().textContent()), d.id + ': practice ends with a result');
+    }
+    await ctx.close();
+  }
+
+  // ---- 2c. the portfolio sim (NSN-1): reference plans through the page equal the engine; the budget block; reload; abandon
+  {
+    const { ctx, page } = await newPage();
+    ok(PFB.compared === PF_REFS.valid && PFB.nValid === PF_REFS.valid && PF_REFS.valid < 15625, 'portfolio: the build compared every valid plan (' + PF_REFS.valid + ' of 15,625)');
+    ok(REF('best').plan.join('') === PF_REFS.best.plan.join('') && PF_REFS.ties === 1, 'portfolio: the bank\'s best plan is the engine\'s unique best');
+    await go(page, '#run-nsn-1', '[data-act="pf-start"]');
+    const brief = await page.locator('main').textContent();
+    ok(PFB.briefing.every(p => brief.indexOf(p) !== -1) && !BARE(brief), 'portfolio: briefing shown, no bare acronym');
+    // fund everything: the page blocks quarter 1
+    await act(page, 'pf-start'); await page.waitForSelector('.bet');
+    ok(await page.locator('[data-act="pf-lock"]').isDisabled(), 'portfolio: funding everything leaves the lock button disabled');
+    ok(/Over budget by \$200,000/.test(await page.locator('#pf-budget').textContent()) && REF('everything').over === 200000 && REF('everything').overQ === 1, 'portfolio: the page says by how much quarter 1 is over (engine ' + REF('everything').over + ')');
+    ok(await page.locator('.meter.over').count() === 1, 'portfolio: the budget meter turns to the over state');
+    await page.locator('[data-act="pf-fund"][data-id="wellness"][data-v="0"]').click();
+    ok(await page.locator('[data-act="pf-lock"]').isDisabled() && (await page.locator('#pf-live .v').first().textContent()) === '$1,000,000', 'portfolio: stopping one bet still leaves quarter 1 over');
+    await page.locator('[data-act="pf-fund"][data-id="sched"][data-v="0"]').click();
+    ok(await page.locator('[data-act="pf-lock"]').isEnabled() && (await page.locator('#pf-live .v').first().textContent()) === '$800,000', 'portfolio: stopping two bets brings quarter 1 under budget');
+    await act(page, 'pf-quit'); await page.waitForSelector('.cfm'); await page.locator('[data-cfm="ok"]').click(); await page.waitForSelector('[data-act="pf-start"]');
+    ok(!(await page.evaluate(() => { const g = window.__ns.pf.get('game'); return g && !g.done; })), 'portfolio: abandon discards the run');
+    // the reference plans, played through the page
+    for (const k of ['usage', 'sunk', 'none', 'best']) {
+      const s = await playPlan(page, REF(k).plan, k === 'sunk' ? { reloadAt: 2 } : null), r = PE.play(PFD, REF(k).plan), want = PE.score(r, PF_REFS.v0, PF_REFS.vb).toFixed(1);
+      ok(s === want && want === REF(k).score.toFixed(1), 'portfolio: the ' + k + ' plan scores ' + s + ' through the page (engine ' + want + ')');
+    }
+    ok((await page.locator('#pf-score .v').first().textContent()).trim() === '100.0' && /You found the best plan/.test(await page.locator('#pf-verdict').textContent()), 'portfolio: the best plan scores 100.0');
+    const B = PE.play(PFD, REF('best').plan);
+    const betRows = await page.locator('#pf-bets tbody tr').evaluateAll(r => r.map(x => [x.children[2].textContent, x.children[4].textContent]));
+    ok(betRows.length === 6 && betRows.every((x, i) => x[0] === '$' + B.bets[i].net.toLocaleString('en-US') && x[1] === x[0]), 'portfolio: the bet table equals the engine');
+    const qRows = await page.locator('#pf-quarters tbody tr').evaluateAll(r => r.map(x => x.children[1].textContent));
+    ok(qRows.join() === B.spendQ.map(v => '$' + v.toLocaleString('en-US')).join(), 'portfolio: the quarter table equals the engine');
+    ok((await page.locator('#pf-compare tbody tr').count()) === PFB.ref.length + 1 && /Not allowed: Q1 over budget by \$200,000/.test(await page.locator('#pf-compare').textContent()), 'portfolio: the comparison lists every reference plan and yours, with fund everything marked not allowed');
+    const dTxt = await page.locator('main').textContent();
+    ok(PFB.lesson.every(p => dTxt.indexOf(p) !== -1) && !BARE(dTxt), 'portfolio: the debrief shows every lesson paragraph, no bare acronym');
+    // the usage plan again: the best so far stays 100
+    await act(page, 'pf-again'); await playPlan(page, REF('usage').plan);
+    ok((await page.locator('#pf-score .v').nth(3).textContent()).trim() === '100.0', 'portfolio: best so far keeps the higher score');
+    // stopped bets: no toggles, no new signals
+    await go(page, '#run-nsn-1', '[data-act="pf-start"]'); await act(page, 'pf-start'); await page.waitForSelector('.bet');
+    await page.locator('[data-act="pf-fund"][data-id="wellness"][data-v="0"]').click(); await page.locator('[data-act="pf-fund"][data-id="sched"][data-v="0"]').click(); await act(page, 'pf-lock'); await page.waitForSelector('.bet');
+    ok(await page.locator('[data-act="pf-fund"][data-id="wellness"]').count() === 0 && /Stopped before Q1/.test(await page.locator('#bet-wellness').textContent()), 'portfolio: a stopped bet has no fund toggle');
+    ok(await page.locator('#bet-wellness .sigs li').count() === 1 && await page.locator('#bet-inbox .sigs li').count() === 2, 'portfolio: a stopped bet sends no more signals; a funded one gets a new signal');
+    ok((await page.locator('#bet-scribe .amt').textContent()) === '$150,000 this quarter', 'portfolio: each bet shows this quarter\'s cost');
     await ctx.close();
   }
 
@@ -145,16 +270,24 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     ok(/Saved to your account/.test(await page.locator('#prefs-saved').textContent()), 'save line shows the account once db attaches');
     await act(page, 'lane', 'chief-product-officer'); await page.waitForSelector('.planrow');
     await act(page, 'level', 'director');
+    const D0 = BANK.decks[0];
+    if (D0) { await go(page, '#lesson-' + D0.lessons[0].id, '.opt'); const q = D0.questions[0]; await page.locator('[data-act="pick"][data-id="' + q.id + '"][data-j="' + q.answer + '"]').click(); }
+    await go(page, '#run-nsn-1', '[data-act="pf-start"]'); await act(page, 'pf-start'); await page.waitForSelector('.bet');
+    await page.locator('[data-act="pf-fund"][data-id="wellness"][data-v="0"]').click(); await page.locator('[data-act="pf-fund"][data-id="sched"][data-v="0"]').click(); await act(page, 'pf-lock'); await page.waitForSelector('.bet');
     await page.waitForTimeout(5000);
     const n = await page.evaluate(() => Object.assign({}, window.__sets));
     await page.waitForTimeout(3000);
     const n2 = await page.evaluate(() => Object.assign({}, window.__sets));
-    ok((n['data/users/u_loop/prefs'] || 0) >= 1, 'idle-write: prefs document written (' + JSON.stringify(n) + ')');
+    for (const doc of ['prefs', 'pf'].concat(D0 ? ['decks'] : [])) ok((n['data/users/u_loop/' + doc] || 0) >= 1, 'idle-write: ' + doc + ' document written (' + JSON.stringify(n) + ')');
+    ok(D0 || !n['data/users/u_loop/decks'], 'idle-write: no decks document while there are no decks');
     ok(JSON.stringify(n2) === JSON.stringify(n), 'idle-write: no further writes once idle (' + JSON.stringify(n) + ' then ' + JSON.stringify(n2) + ')');
     ok(!n['data/users/u_loop/craft'] && !n['data/users/u_loop/sims'], 'idle-write: empty Craft and Simulations documents are never written');
     const d = await page.evaluate(() => window.__docs['data/users/u_loop/prefs']);
     ok(d && d.prefs && d.prefs.lane && d.prefs.lane.v === 'chief-product-officer', 'idle-write: prefs hold the lane ' + JSON.stringify(d && d.prefs));
     ok(d && d.prefs && d.prefs.levels && d.prefs.levels.v.join() === 'vp,c-level', 'idle-write: prefs hold the level filter');
+    const pfDoc = await page.evaluate(() => window.__docs['data/users/u_loop/pf']);
+    ok(pfDoc && pfDoc.pf.game.q === 2 && pfDoc.pf.game.stop.join() === '0,0,0,1,0,1', 'idle-write: the portfolio run in progress is saved after quarter 1 ' + JSON.stringify(pfDoc && pfDoc.pf.game));
+    if (D0) { const dd = await page.evaluate(() => window.__docs['data/users/u_loop/decks']); ok(dd && dd.decks[D0.questions[0].id].last === 1, 'idle-write: deck progress saved'); }
     // a second device: the stored copy loads, and loading it writes nothing
     await page.evaluate(() => localStorage.clear()); await page.goto(URL); await page.reload(); await page.waitForSelector('.lanebtn'); await page.waitForTimeout(3000);
     ok(/last visited/.test(await page.locator('.lanebtn[data-id="chief-product-officer"]').textContent()), 'second device: last lane comes from the account');
@@ -164,6 +297,9 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     ok(await page.locator('.tog[data-act="level"][data-id="director"]').getAttribute('aria-pressed') === 'false', 'second device: level filter comes from the account');
     const n4 = await page.evaluate(() => Object.assign({}, window.__sets));
     ok(JSON.stringify(n4) === '{}', 'second device: opening a lane by its route writes nothing (' + JSON.stringify(n4) + ')');
+    await go(page, '#run-nsn-1', '.bet'); await page.waitForTimeout(1500);
+    ok((await page.locator('.playtop .meta').textContent()) === 'Quarter 2 of 4', 'second device: the portfolio run in progress comes from the account');
+    ok(JSON.stringify(await page.evaluate(() => Object.assign({}, window.__sets))) === '{}', 'second device: opening the sim writes nothing');
     await ctx.close();
   }
 

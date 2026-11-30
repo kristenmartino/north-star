@@ -1,0 +1,50 @@
+{
+ "company": "Lattice Health",
+ "note": "Fictional. A B2B health-software company with six product bets and a fixed quarterly budget over four quarters. cost[q] is the bet's spend in quarter q+1 if funded. value[f] is the bet's expected end value after f funded quarters (value[0] = 0), the simulation's assumption. signals[0] is what the team knows before quarter 1; signals[q] arrives after funded quarter q and is shown before the next decision. Each signal: [usage, pipeline, cost, note], usage and pipeline up, flat or down, cost on (on plan) or over (overrun).",
+ "quarters": 4,
+ "budgetQ": 950000,
+ "bets": [
+  { "id": "inbox", "name": "Care team inbox", "kind": "Core workflow expansion",
+    "cost": [250000, 250000, 250000, 250000], "value": [0, 300000, 650000, 1050000, 1500000],
+    "signals": [
+     ["up", "up", "on", "Clinic staff in the beta use the shared inbox daily, and two large customers ask when it ships."],
+     ["up", "up", "on", "Weekly active users grow each month; sales adds it to every renewal conversation."],
+     ["up", "up", "on", "Three renewals cite the inbox; the build is on schedule."],
+     ["up", "up", "on", "Usage keeps climbing and the release date holds."]] },
+  { "id": "scribe", "name": "AI visit notes", "kind": "New AI product",
+    "cost": [150000, 150000, 250000, 250000], "value": [0, 300000, 550000, 620000, 650000],
+    "signals": [
+     ["up", "up", "on", "The pilot clinics love the demo, and the board deck features it."],
+     ["up", "up", "on", "Notes drafted per clinician double, and three health systems ask for pricing."],
+     ["up", "flat", "over", "Usage still rises, more slowly. At full volume the model and clinician-review costs per note run far above plan, so the next two quarters cost more, and the health systems pause on pricing."],
+     ["flat", "down", "over", "Usage levels off after the novelty wears off; one health system drops out of the pipeline."]] },
+  { "id": "payer", "name": "Payer data exchange", "kind": "Integration platform",
+    "cost": [150000, 150000, 150000, 150000], "value": [0, 40000, 140000, 420000, 850000],
+    "signals": [
+     ["flat", "flat", "on", "The first payer connection is still in build, so nobody can use it yet."],
+     ["flat", "up", "on", "The first payer is live in testing, and two more payers are in talks."],
+     ["up", "up", "on", "The first customers send claims through it, and the pipeline names it in five deals."],
+     ["up", "up", "on", "A third payer signs; customers who use the exchange expand their contracts."]] },
+  { "id": "wellness", "name": "Patient wellness app", "kind": "Consumer app",
+    "cost": [150000, 150000, 150000, 150000], "value": [0, 90000, 170000, 240000, 300000],
+    "signals": [
+     ["flat", "down", "on", "Downloads from the soft launch are steady, but few patients return after the first week, and buyers say it is outside what they pay for."],
+     ["down", "flat", "on", "Returning users fall each month; no customer has asked to buy it."],
+     ["down", "down", "on", "Active patients keep falling and the one interested buyer goes quiet."],
+     ["down", "down", "on", "Usage keeps falling."]] },
+  { "id": "rcm", "name": "Revenue cycle analytics", "kind": "Add-on module",
+    "cost": [250000, 250000, 250000, 250000], "value": [0, 300000, 640000, 1000000, 1380000],
+    "signals": [
+     ["up", "up", "on", "Finance leaders at customers asked for it, and the prototype dashboards get used weekly."],
+     ["up", "up", "on", "Early-access customers log in weekly; sales has a waiting list."],
+     ["up", "up", "on", "The first paid seats close, on plan."],
+     ["up", "up", "on", "Paid seats grow every month."]] },
+  { "id": "sched", "name": "Scheduling refresh", "kind": "Product improvement",
+    "cost": [200000, 200000, 200000, 200000], "value": [0, 220000, 450000, 690000, 940000],
+    "signals": [
+     ["up", "flat", "on", "Customers say the new scheduling screens are easier, though no one would pay more for them."],
+     ["up", "flat", "on", "Usage of the new screens rises; support tickets about scheduling fall slightly."],
+     ["up", "flat", "on", "Steady gains, on plan, with no new revenue attached."],
+     ["up", "flat", "on", "The refresh is nearly done and customers like it."]] }
+ ]
+}
