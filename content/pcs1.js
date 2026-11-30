@@ -8,7 +8,7 @@ module.exports = {
   deck: { id: 'pcs1', lane: 'chief-product-officer', title: 'The Chief Product Officer and the C-suite', prefix: 'pcs1', qPrefix: 'PCS1', cPrefix: 'PCS1C' },
   sources: {
     pcs1a: ['ProductPlan, The role of the Chief Product Officer (no date shown)', 'https://www.productplan.com/learn/role-chief-product-officer', 'Read'],
-    pcs1b: ['Wikipedia, Chief product officer (accessed Nov 29, 2026)', 'https://en.wikipedia.org/wiki/Head_of_product', 'Read'],
+    pcs1b: ['Wikipedia, Chief product officer (accessed Nov 29, 2026)', 'https://en.wikipedia.org/wiki/Chief_product_officer', 'Read'],
     pcs1c: ['Pave, M. Schulman, Who should the head of product report to? (Oct 24, 2024; updated Aug 14, 2026)', 'https://pave.com/blog-posts/who-should-head-of-product-report-to', 'Read'],
     pcs1d: ['Pendo, J. Sorofman, Product management reporting lines (Mar 7, 2018)', 'https://www.pendo.io/pendo-blog/product-management-reporting-lines/', 'Read'],
     pcs1e: ['Aha!, B. de Haaff, The Chief Product Officer vs. the Chief Technology Officer (May 14, 2018)', 'https://www.aha.io/blog/the-chief-product-officer-vs-the-chief-technology-officer', 'Read'],
@@ -23,7 +23,7 @@ module.exports = {
   },
   lessons: [
     { id: 'pcs1-1', title: 'What the Chief Product Officer owns and whom the role reports to', status: D, levels: [VP, C], sources: ['pcs1a', 'pcs1b', 'pcs1c', 'pcs1d'], links: [], body: [
-      'ProductPlan lists the Chief Product Officer\'s areas as product strategy and vision, hiring product directors and managers, the budget and the profit and loss for the product portfolio, market insight, customer advocacy, and communicating the strategy and roadmap, including to the board. Its direct reports for the role are directors of product management, UX and product analytics, with product operations appearing more often. (Read, ProductPlan) Wikipedia calls the role the counterpart to the CTO for the business\'s product, most common in technology companies and in firms where technology is central to serving customers, such as banks. (Read, Wikipedia)',
+      'ProductPlan lists the Chief Product Officer\'s areas as product strategy and vision, hiring product directors and managers, the budget and the profit and loss for the product portfolio, market insight, customer advocacy, and communicating the strategy and roadmap, including to the board. Its direct reports for the role are directors of product management, UX and product analytics, with product operations appearing more often. (Read, ProductPlan) Wikipedia, a tertiary source, says the role is to the business\'s product what the CTO is to technology, most common in technology companies and in firms where technology is central to serving customers, such as banks. (Read, Wikipedia)',
       'Pave looked at the senior-most product leader in its data on 2,411 companies. About 90% report to the CEO at seed stage and about 75% at companies that have raised $500 million or more; reporting through engineering grows with maturity and stays the minority path. (Read, Pave, 2024, updated 2026) These figures are one compensation vendor\'s customer data, a single source. (Inferred)',
       'Pave describes the trade. A product head under the CEO stays closer to vision and go-to-market; one under engineering tends to build a more rigorous product but can be slower to hear commercial signals. Pave says the choice depends on where the biggest execution risk sits and on the CEO\'s strengths. Pendo\'s Jake Sorofman argued in 2018 for a product organization led by a Chief Product Officer who reports to the CEO. (Read, Pave, 2024; Read, Pendo, 2018)',
       'The title alone says little. A Chief Product Officer who owns the product P&L, design and analytics holds a different job from one who owns roadmaps while design and the budget sit elsewhere, so ask what the role owns and whom it reports to before judging its scope. (Inferred)'
@@ -76,16 +76,16 @@ module.exports = {
       why: 'Heim reports quota relief or reorganization as ways to reduce this channel conflict.',
       whyNot: { 0: 'Closing self-serve throws away the product-led motion.', 1: 'Her sources called sales under product rare and extreme.', 3: 'Product-led companies still run sales teams.' } },
     { id: 'PCS1-08', lesson: 'pcs1-3', level: 'Apply', stem: 'The CFO asks why product\'s revenue figures differ from finance\'s. What does Pragmatic Institute advise?',
-      options: ['Start from finance\'s numbers and reconcile before presenting', 'Present product\'s own figures, since product knows customers best', 'Drop revenue from product reviews and show only usage data', 'Ask the board to choose which set of numbers it prefers'], answer: 0,
+      options: ['Reconcile product\'s figures to finance\'s before presenting', 'Present product\'s own figures, since product knows customers best', 'Drop revenue from product reviews and show only usage data', 'Ask the board to choose which set of numbers it prefers'], answer: 0,
       why: 'Finance\'s figures are what the board uses, so product reconciles to them first.',
       whyNot: { 1: 'Two sets of numbers undercut product with the CFO.', 2: 'The CFO wants the revenue drivers explained.', 3: 'This pushes a reconciliation job onto the board.' } },
     { id: 'PCS1-09', lesson: 'pcs1-4', level: 'Apply', stem: 'The product section comes last in the board deck and gets little attention. Which change does Perry recommend?',
       options: ['Add more feature detail so the board sees how much shipped', 'Tie product work to the CEO\'s priorities and financial effect', 'Ask to move product first and skip the financial measures', 'Show a Gantt roadmap of every release for the coming year'], answer: 1,
       why: 'Perry repeats the CEO\'s priorities in the product section and shows product\'s financial effect.',
       whyNot: { 0: 'More detail does not answer the board\'s so-what question.', 2: 'She adds financial measures to the section.', 3: 'She calls Gantt-style roadmaps a common mistake.' } },
-    { id: 'PCS1-10', lesson: 'pcs1-4', level: 'Analyze', stem: 'Which product metric does Gainsight\'s Mehta say helps a board judge R&D\'s effect on retention?',
+    { id: 'PCS1-10', lesson: 'pcs1-4', level: 'Analyze', stem: 'Which product metric does Gainsight\'s Mehta name that ties features to retention?',
       options: ['Total story points delivered by all teams in the quarter', 'Number of features released since the last board meeting', 'Lines of code written across engineering in the quarter', 'Retention for accounts that used the new features'], answer: 3,
-      why: 'Mehta compares retention for accounts that engaged with new features to discuss R&D impact.',
+      why: 'Mehta names feature-level retention among the product metrics boards want.',
       whyNot: { 0: 'Story points measure output.', 1: 'A feature count says nothing about retention.', 2: 'Lines of code measure activity.' } }
   ],
   cards: [

@@ -15,17 +15,17 @@ module.exports = {
     ppi1f: ['McKinsey, Author Talks: what poker pro Annie Duke can teach you about quitting on time (Nov 4, 2022)', 'https://www.mckinsey.com/featured-insights/mckinsey-on-books/author-talks-what-poker-pro-annie-duke-can-teach-you-about-quitting-on-time', 'Read'],
     ppi1g: ['INSEAD Knowledge, N. Roberts, Corporate growing pains: build, borrow or buy? (Nov 8, 2012)', 'https://knowledge.insead.edu/strategy/corporate-growing-pains-build-borrow-or-buy', 'Read'],
     ppi1h: ['Rework, Build, borrow, or buy: how to choose a growth path (updated Jun 5, 2026)', 'https://resources.rework.com/libraries/strategic-management/build-borrow-or-buy', 'Read'],
-    ppi1i: ['Harvard Business Review, B. Nagji and G. Tuff, Managing your innovation portfolio (May 2012; opened by the coordinating session)', 'https://hbr.org/2012/05/managing-your-innovation-portfolio', 'Read']
+    ppi1i: ['Harvard Business Review, B. Nagji and G. Tuff, Managing your innovation portfolio (May 2012)', 'https://hbr.org/2012/05/managing-your-innovation-portfolio', 'Read']
   },
   lessons: [
     { id: 'ppi1-1', title: 'Horizons and the investment mix', status: D, levels: [VP, C], sources: ['ppi1a', 'ppi1i', 'ppi1c'], links: [], body: [
       'McKinsey\'s three horizons: horizon one is the core business that earns most of the profit and cash, horizon two is emerging businesses that may need heavy investment before they pay, and horizon three is early ideas such as research, pilots and small stakes. The framework comes from the 1999 book The Alchemy of Growth. (Read, McKinsey, 2009)',
-      'The page stresses that all three horizons are managed at the same time. The time axis shows ventures moving from horizon three to two to one; it does not say when to fund each. It warns that urgent concerns in the core can crowd out the work that matters for the future. (Read, McKinsey, 2009)',
+      'The page stresses that all three horizons are managed at the same time. The time axis shows ventures moving from horizon three to two to one. It warns that urgent concerns in the core can crowd out the work that matters for the future. (Read, McKinsey, 2009)',
       'Bansi Nagji and Geoff Tuff of Monitor Group sort initiatives into core, adjacent and transformational. They report that outperforming firms put about 70% of their innovation resources into core offerings, about 20% into adjacent efforts and 10% into transformational initiatives, and that returns run the other way, with about 70% coming from the transformational work. (Read, HBR, 2012) Umbrex treats the split as a benchmark that varies by industry, maturity and strategy, adds that sorting initiatives into buckets is often subjective, and says the model fits early-stage firms and companies in crisis poorly. (Read, Umbrex, 2026) The 70/20/10 figure and the returns point come from one study; Umbrex relays the same article. (Inferred)',
       'For a Chief Product Officer, the mix is a check on whether the roadmap matches the growth the company says it wants. A portfolio that is almost all core work, against a board that expects new revenue lines in three years, is a gap to raise. (Inferred)'
     ] },
     { id: 'ppi1-2', title: 'Sizing and funding bets', status: D, levels: [VP, C], sources: ['ppi1d', 'ppi1b'], links: [], body: [
-      'Atsmon reports that a third of companies reallocate about 1% of their capital from one year to the next and that the average is 8%. Companies that reallocate more earn about 10% average shareholder return against 6% for slow reallocators. (Read, McKinsey, 2016) This is one source and a correlation; cite it with both limits. (Inferred)',
+      'Atsmon reports that a third of companies reallocate about 1% of their capital from one year to the next and that the average is 8%. Companies that reallocate more earn about 10% average shareholder return against 6% for slow reallocators. (Read, McKinsey, 2016) This is one source and a correlation; cite it with both limits. A budget that gives every line last year\'s amount plus a flat uplift is the low-reallocation pattern Atsmon describes. (Inferred)',
       'His advice: go granular, since averages hide units that shrink next to units that grow fast; judge projects by the net present value of future cash flows and ongoing segments by economic profit; commit to a minimum yearly reallocation and hold cash in reserve for new opportunities; and release part of an investment only when results appear. (Read, McKinsey, 2016)',
       'Nagji and Tuff say transformational bets need distinct talent, a workspace apart from the core business, sustained funding and their own measures for judging results. (Relayed, The Globe and Mail, from Nagji and Tuff) Judging a horizon-three bet by core-business returns in its first year will stop most of them. (Inferred)',
       'pom1-6 covers funding persistent teams inside the annual budget. The portfolio layer sits above it: which bets those teams work on, and how much of the budget each horizon gets. (Inferred)'
@@ -38,7 +38,7 @@ module.exports = {
     { id: 'ppi1-4', title: 'Sunk cost and the decision to stop', status: D, levels: [VP, C], sources: ['ppi1f', 'ppi1d'], links: [], body: [
       'Duke says past investment should not drive the next choice. People say that quitting now would waste the time already spent, but that time is gone either way; the question is whether continuing wastes more. She adds that organizations share these biases, so shutdowns often come late, and that postmortems held only after misses teach people to avoid quitting. (Read, McKinsey Author Talks, 2022)',
       'Atsmon lists the biases that block reallocation: overconfidence about reversing underperformance, trouble walking away from big bets that fail, and overestimating the risk of new opportunities. His fix is reanchoring: model the business with no improvement beyond outside forecasts, ask whether the investment still looks good, and if it does not, test whether the hoped-for improvement is realistic before committing more. (Read, McKinsey, 2016)',
-      'The portfolio sim NSN-1 builds this in. One bet starts strongest, then its signals turn, and money already spent on it does not come back whichever way the decision goes. The only question each quarter is what the next quarter of funding adds against what it costs. (Inferred)'
+      'The portfolio sim NSN-1 builds this in. One bet starts strongest, then its signals turn, and money already spent on it does not come back whichever way the decision goes. The only question each quarter is what the next quarter of funding adds against what it costs. (Read, the sim\'s data and engine in this app)'
     ] },
     { id: 'ppi1-5', title: 'Build, buy or partner at the product level', status: D, levels: [VP, C], sources: ['ppi1g', 'ppi1h'], links: [], body: [
       'Laurence Capron and Will Mitchell\'s book Build, Borrow or Buy names three ways to close a resource gap: build it inside, borrow it through licensing or an alliance, or buy it through an acquisition. Capron says companies should start by using strategic planning to find the gaps and should weigh all three paths equally. (Relayed, INSEAD Knowledge, 2012, from Capron and Mitchell)',
@@ -51,7 +51,7 @@ module.exports = {
     { id: 'PPI1-01', lesson: 'ppi1-1', level: 'Understand', stem: 'In McKinsey\'s three horizons chart, what does the time axis show?',
       options: ['Which horizon to fund this year and which later', 'How long each business takes to repay its cost', 'How ventures move from horizon three to one', 'When the board should review each horizon'], answer: 2,
       why: 'The page says the axis shows ventures moving from three to two to one; all three are managed at once.',
-      whyNot: { 0: 'The page says the axis is not a funding sequence.', 1: 'Payback is not what the axis plots.', 3: 'Review timing is not on the chart.' } },
+      whyNot: { 0: 'The axis shows ventures moving between horizons; it carries no funding dates.', 1: 'Payback is not what the axis plots.', 3: 'Review timing is not on the chart.' } },
     { id: 'PPI1-02', lesson: 'ppi1-1', level: 'Apply', stem: 'A CEO wants to pause all horizon-three work until the core business recovers. What does McKinsey\'s page warn?',
       options: ['Core worries crowd out the future; run all three', 'Horizon three should always take the biggest share', 'Pausing is fine, since the horizons run in sequence', 'The core should be sold to pay for new ventures'], answer: 0,
       why: 'Urgent concerns in horizon one can crowd out the future, and all three are managed together.',
@@ -69,9 +69,9 @@ module.exports = {
       why: 'Atsmon uses net present value for projects and economic profit for ongoing segments.',
       whyNot: { 0: 'First-year revenue ignores later cash flows and cost.', 1: 'Headcount is an input.', 3: 'Features shipped measure output.' } },
     { id: 'PPI1-06', lesson: 'ppi1-2', level: 'Analyze', stem: 'Each product line gets last year\'s budget plus 3% every year. What does Atsmon\'s work suggest?',
-      options: ['It is the safest path to higher returns', 'It rewards the product lines that grow the fastest', 'It works well once the lines are granular', 'Set a minimum yearly reallocation and a reserve'], answer: 3,
+      options: ['It is the safest path to higher returns', 'It rewards the product lines that grow the fastest', 'It works well if each line has its own owner', 'Set a minimum yearly reallocation and a reserve'], answer: 3,
       why: 'Atsmon links more reallocation to higher returns and suggests a minimum yearly shift and a reserve.',
-      whyNot: { 0: 'Slow reallocators earned less in his data.', 1: 'An even uplift ignores which lines grow.', 2: 'Granularity helps only if money then moves.' } },
+      whyNot: { 0: 'Slow reallocators earned less in his data.', 1: 'An even uplift ignores which lines grow.', 2: 'Ownership does not move money between lines.' } },
     { id: 'PPI1-07', lesson: 'ppi1-3', level: 'Understand', stem: 'At a gate in Cooper\'s Stage-Gate model, which decisions can come out?',
       options: ['Go, Kill, Hold or Recycle', 'Approve, or escalate to the board', 'Green, amber or red status', 'Fund in full, or cancel'], answer: 0,
       why: 'Cooper lists Go, Kill, Hold and Recycle; a Go also sets the next budget and gate date.',
@@ -99,7 +99,7 @@ module.exports = {
   ],
   cards: [
     { id: 'PPI1C-01', front: 'Three horizons (McKinsey)', back: 'One: the core that earns the cash. Two: emerging businesses. Three: early ideas. Managed at the same time.' },
-    { id: 'PPI1C-02', front: 'What the horizons time axis shows', back: 'Ventures moving from horizon three to two to one. It is not a funding sequence.' },
+    { id: 'PPI1C-02', front: 'What the horizons time axis shows', back: 'Ventures moving from horizon three to two to one.' },
     { id: 'PPI1C-03', front: '70/20/10 (Nagji and Tuff)', back: 'Core, adjacent, transformational mix reported for top performers. About 70% of returns came from the transformational 10%. A benchmark that varies by industry; one study (HBR, 2012).' },
     { id: 'PPI1C-04', front: 'Capital reallocation (Atsmon, McKinsey 2016)', back: 'Average company moves 8% a year; a third move about 1%. One source, a correlation.' },
     { id: 'PPI1C-05', front: 'Measures for bets (Atsmon)', back: 'Net present value for projects; economic profit for ongoing segments.' },
