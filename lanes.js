@@ -28,7 +28,14 @@ module.exports = {
     'chief-product-officer': [
       // ---- PHASE 1 DECKS (switch on with DECKS_ON below once content/pom1.js passes DECKCHECK=pom1) ----
       ...(DECKS_ON ? [{ id: 'operating-model', title: 'The product operating model', kind: 'Deck', deck: 'pom1', phase: 1 }] : []),
-      { id: 'portfolio-sim', title: 'Product portfolio allocation', kind: 'Simulation', route: '#run-nsn-1', phase: 1 }
+      { id: 'portfolio-sim', title: 'Product portfolio allocation', kind: 'Simulation', route: '#run-nsn-1', phase: 1 },
+      // Phase 2 (outline claude/north-star-phase2-proposal.md, approved Nov 29).
+      { id: 'strategy', title: 'Product strategy and vision', kind: 'Deck', deck: 'psv1', phase: 2 },
+      { id: 'portfolio', title: 'Portfolio and investment', kind: 'Deck', deck: 'ppi1', phase: 2 },
+      { id: 'roadmaps', title: 'Roadmaps for boards and customers', kind: 'Deck', deck: 'prm1', phase: 2 },
+      { id: 'org', title: 'Product org design and leveling', kind: 'Deck', deck: 'pog1', phase: 2 },
+      { id: 'metrics', title: 'Product metrics at board level', kind: 'Deck', deck: 'pmb1', phase: 2 },
+      { id: 'c-suite', title: 'The Chief Product Officer and the C-suite', kind: 'Deck', deck: 'pcs1', phase: 2 }
     ],
     'chief-design-officer': [
       // ---- PHASE 1 DECKS (switch on with DECKS_ON below once content/dio1.js passes DECKCHECK=dio1) ----
@@ -38,9 +45,7 @@ module.exports = {
   // Planned topics shown on a lane screen until they are built. Text only: no link ids. From the plan's lanes and phases
   // (Read, claude/product-design-app-plan.md). Phase 1 is built (its rows moved to sections above).
   planned: {
-    'chief-product-officer': [
-      { title: 'Strategy and vision, portfolio and investment, roadmaps, org design, product metrics, working across the C-suite', kind: 'Decks', phase: 2 }
-    ],
+    'chief-product-officer': [],
     'chief-design-officer': [
       { title: 'Design operations, design systems, research operations, measuring design, accessibility, design leadership', kind: 'Decks', phase: 3 },
       { title: 'Design system adoption', kind: 'Simulation', phase: 3 }
