@@ -23,7 +23,7 @@ fs.writeFileSync(file, shell(body));
 const URL = 'file://' + file;
 const BANK = JSON.parse(/const BANK = (.*?);<\/script>/s.exec(html)[1]);
 const PFB = BANK.portfolio, PFD = PFB.data, PF_REFS = PE.refs(PFD), REF = k => PFB.ref.find(x => x.k === k);
-const OUTLINE = { pom1: [6, 15, 12], dio1: [5, 12, 10] };
+const OUTLINE = { pom1: [6, 15, 12], dio1: [5, 12, 10], psv1: [5, 12, 10], ppi1: [5, 12, 10], prm1: [4, 10, 8], pog1: [5, 12, 10], pmb1: [4, 10, 8], pcs1: [4, 10, 8] };
 const BARE = t => /\b(CDO|CRO|CPO|CCO)\b/.test(String(t).replace(/\((CDO|CRO|CPO|CCO)\)/g, ''));
 const NO_NATIVE = () => { for (const k of ['alert', 'confirm', 'prompt']) window[k] = () => { throw new Error('native ' + k + ' called'); }; };
 
