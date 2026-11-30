@@ -39,17 +39,22 @@ module.exports = {
     ],
     'chief-design-officer': [
       // ---- PHASE 1 DECKS (switch on with DECKS_ON below once content/dio1.js passes DECKCHECK=dio1) ----
-      ...(DECKS_ON ? [{ id: 'design-in-the-org', title: 'Design in the org', kind: 'Deck', deck: 'dio1', phase: 1 }] : [])
+      ...(DECKS_ON ? [{ id: 'design-in-the-org', title: 'Design in the org', kind: 'Deck', deck: 'dio1', phase: 1 }] : []),
+      // Phase 3 (outline claude/north-star-phase3-proposal.md, approved Nov 29).
+      { id: 'design-ops', title: 'Design operations and the design system as a program', kind: 'Deck', deck: 'dsy1', phase: 3 },
+      { id: 'design-system-sim', title: 'Design system adoption', kind: 'Simulation', route: '#run-nsn-2', phase: 3 },
+      { id: 'research-ops', title: 'Research operations', kind: 'Deck', deck: 'rso1', phase: 3 },
+      { id: 'measuring-design', title: 'Measuring design', kind: 'Deck', deck: 'dms1', phase: 3 },
+      { id: 'accessibility', title: 'Accessibility as a governance program', kind: 'Deck', deck: 'axg1', phase: 3 },
+      { id: 'leadership', title: 'Design leadership, critique and leveling', kind: 'Deck', deck: 'dlh1', phase: 3 },
+      { id: 'c-suite', title: 'The Chief Design Officer and the C-suite', kind: 'Deck', deck: 'dcs1', phase: 3 }
     ]
   },
   // Planned topics shown on a lane screen until they are built. Text only: no link ids. From the plan's lanes and phases
   // (Read, claude/product-design-app-plan.md). Phase 1 is built (its rows moved to sections above).
   planned: {
     'chief-product-officer': [],
-    'chief-design-officer': [
-      { title: 'Design operations, design systems, research operations, measuring design, accessibility, design leadership', kind: 'Decks', phase: 3 },
-      { title: 'Design system adoption', kind: 'Simulation', phase: 3 }
-    ],
+    'chief-design-officer': [],
     'chief-digital-officer': [
       { title: 'The chair, transformation programs, channels and e-commerce, platforms, the digital operating model', kind: 'Decks', phase: 4 },
       { title: 'Digital transformation program', kind: 'Simulation', phase: 4 },

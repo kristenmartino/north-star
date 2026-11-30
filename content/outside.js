@@ -26,7 +26,17 @@ module.exports = {
   'rr-gm1': ['Run Rate: Choosing a go-to-market motion (gm1)', RR + '#deck-gm1'],
   'rr-og1': ['Run Rate: Org design and span of control (og1)', RR + '#deck-og1'],
   'br-bd-1': ['Blast Radius: What the board needs from you (bd-1)', BR + '#lesson-bd-1'],
-  'br-bd-3': ['Blast Radius: The quarterly board update (bd-3)', BR + '#lesson-bd-3']
+  'br-bd-3': ['Blast Radius: The quarterly board update (bd-3)', BR + '#lesson-bd-3'],
+  // Phase 3 links (Nov 29): UX-03..08 Read in dry-run-app decks/decks.json; #dash is the Dashboard Critique route in
+  // app/index.html; pc-2 Read in blast-radius content (people module).
+  'dr-ux-03': ['Dry Run: PULSE and why HEART exists (UX-03)', DR + '#dk-ux-03'],
+  'dr-ux-04': ['Dry Run: Picking HEART categories (UX-04)', DR + '#dk-ux-04'],
+  'dr-ux-05': ['Dry Run: Five users and the problem-discovery curve (UX-05)', DR + '#dk-ux-05'],
+  'dr-ux-06': ['Dry Run: Three studies of five (UX-06)', DR + '#dk-ux-06'],
+  'dr-ux-07': ['Dry Run: Attitudinal and behavioral research (UX-07)', DR + '#dk-ux-07'],
+  'dr-ux-08': ['Dry Run: Qualitative and quantitative research (UX-08)', DR + '#dk-ux-08'],
+  'dr-dash': ['Dry Run: Dashboard Critique (accessibility flaws among the planted ones)', DR + '#dash'],
+  'br-pc-2': ['Blast Radius: Hiring, levelling and career ladders (pc-2)', BR + '#lesson-pc-2']
 };
 // The app bases, for entries added later: e.g. 'dr-fn-08': ['Dry Run: CAC payback (FN-08)', DR + '#dk-fn-08'].
 Object.defineProperty(module.exports, 'BASES', { value: { DR, GC, IA, RR, BR }, enumerable: false });

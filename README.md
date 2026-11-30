@@ -28,6 +28,12 @@ Product, design and digital leadership study app: the Chief Product Officer, Chi
 - pmb1 teaches choosing and reading the measures; every formula stays in Dry Run (Decision 22), linked through `content/outside.js`.
 - Blind check record: `docs/blind-check-phase2.md`.
 
+## Content (Phase 3, Draft): the Chief Design Officer lane complete
+- Outline: `claude/north-star-phase3-proposal.md` (approved Nov 29).
+- Decks: `content/dsy1.js` design operations and the design system as a program; `rso1.js` research operations; `dms1.js` measuring design (formulas and HEART stay in Dry Run); `axg1.js` accessibility as a governance program (WCAG 2.2, the ADA, Section 508, the European Accessibility Act; not legal advice); `dlh1.js` design leadership, critique and leveling; `dcs1.js` the Chief Design Officer and the C-suite. Sections `chief-design-officer-design-ops`, `-research-ops`, `-measuring-design`, `-accessibility`, `-leadership`, `-c-suite`.
+- The design system sim NSN-2 (`#run-nsn-2`, section `chief-design-officer-design-system-sim`): Lattice Health, eight product teams, four half-years; each half the team size (0 to 4) and a focus (build, adoption support, accessibility). Data `data/designsystem.json`, engine `math/designsystem.js` (team count), twin `math/designsystem.py` (each team's chance, exact fractions); `math/check.js` compares all 28,561 plans on every build. Score 100 × value ÷ best value (doing nothing is 0). Saved in `ds`.
+- Blind check record: `docs/blind-check-phase3.md`.
+
 ## Build and test
 ```sh
 node build.js        # build/index.html

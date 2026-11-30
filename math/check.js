@@ -1,10 +1,12 @@
 // Runs the Python twins and compares. Called by build.js before anything is built.
 //   numbers: every deck number within 1e-9 (relative), and every placeholder the content uses prints the same text.
 //   portfolio sim (NSN-1): validity of all 15,625 plans, every valid plan's value and score, the counts and the best plan.
+//   design system sim (NSN-2): every one of the 28,561 plans' value and score, the best plan and its uniqueness.
 'use strict';
 const { execFileSync } = require('child_process');
 const path = require('path');
 const NJ = require('./numbers.js'), PF = require('./portfolio.js'), PFD = require('../data/portfolio.json');
+const DS = require('./designsystem.js'), DSD = require('../data/designsystem.json');
 
 function py(file, input, args) { return JSON.parse(execFileSync('python3', ['-I', path.join(__dirname, file)].concat(args || []), { input: input || '', maxBuffer: 1 << 28, timeout: 600000 }).toString()); }
 
@@ -36,7 +38,19 @@ function check(usedFormats) {
   if (pValid !== pRefs.valid) errs.push('portfolio: compared ' + pValid + ' valid plans, expected ' + pRefs.valid);
   n++; if (pRefs.best.plan.join('') !== PP.best.join('') || Math.abs(pRefs.vb - PP.bestValue) > 1e-6 || PP.ties !== 1 || pRefs.ties !== 1) errs.push('portfolio: best plan differs or is not unique (JS ' + pRefs.best.plan.join('') + ' x' + pRefs.ties + ', Python ' + PP.best.join('') + ' x' + PP.ties + ')');
   if (pRefs.beat) errs.push('portfolio: ' + pRefs.beat + ' plans score above 100');
-  return { errs, n, portfolio: Object.assign(pRefs, { compared: pValid }) };
+  // ---- design system sim (NSN-2): all 28,561 plans in both engines (the twin follows each team in exact fractions).
+  const dv = DS.validate(DSD); if (dv.length) errs.push('design system data: ' + dv.join('; '));
+  const dRefs = DS.refs(DSD), DP = py('designsystem.py');
+  if (DP.n !== dRefs.n) errs.push('design system: plan counts differ (JS ' + dRefs.n + ', Python ' + DP.n + ')');
+  let dCompared = 0;
+  for (const plan of DS.all()) { const k = DS.key(plan), a = DS.play(DSD, plan), b = DP.plans[k]; n += 2;
+    if (!b) { errs.push('design system plan ' + k + ' missing in Python'); continue; }
+    dCompared++;
+    if (Math.abs(a.value - b[0]) > 1e-6) errs.push('design system plan ' + k + ' value: JS ' + a.value + ' vs Python ' + b[0]);
+    if (Math.abs(DS.score(a, dRefs.vb) - b[1]) > 1e-9) errs.push('design system plan ' + k + ' score: JS ' + DS.score(a, dRefs.vb) + ' vs Python ' + b[1]); }
+  n++; if (DS.key(dRefs.best.plan) !== DP.best || Math.abs(dRefs.vb - DP.bestValue) > 1e-6 || DP.ties !== 1 || dRefs.ties !== 1) errs.push('design system: best plan differs or is not unique (JS ' + DS.key(dRefs.best.plan) + ' x' + dRefs.ties + ', Python ' + DP.best + ' x' + DP.ties + ')');
+  if (dRefs.beat) errs.push('design system: ' + dRefs.beat + ' plans score above 100');
+  return { errs, n, portfolio: Object.assign(pRefs, { compared: pValid }), designsystem: Object.assign(dRefs, { compared: dCompared }) };
 }
 module.exports = { check };
 if (require.main === module) { const r = check(); console.log(r.errs.length ? r.errs.join('\n') : 'ok, ' + r.n + ' values'); }
