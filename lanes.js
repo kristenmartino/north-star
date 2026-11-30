@@ -18,7 +18,7 @@ module.exports = {
       blurb: 'Product strategy and portfolio, the product operating model, roadmaps for boards and customers, product org design, product metrics at board level.' },
     { id: 'chief-design-officer', name: 'Chief Design Officer', short: 'Chief Design Officer', active: true, leveled: true, color: '--s-pink',
       blurb: 'Design in the org, design operations and design systems, research operations, measuring design, accessibility as a program, design leadership.' },
-    { id: 'chief-digital-officer', name: 'Chief Digital Officer', short: 'Chief Digital Officer', active: false, leveled: true, color: '--s-mint',
+    { id: 'chief-digital-officer', name: 'Chief Digital Officer', short: 'Chief Digital Officer', active: true, leveled: true, color: '--s-mint',
       blurb: 'What the chair owns, digital transformation programs, digital channels and e-commerce, platforms and ecosystems, the digital operating model.' }
   ],
   // Built sections, by lane. Section ids are link ids (lane-section) and never change once published. Phase 1 outline
@@ -48,17 +48,30 @@ module.exports = {
       { id: 'accessibility', title: 'Accessibility as a governance program', kind: 'Deck', deck: 'axg1', phase: 3 },
       { id: 'leadership', title: 'Design leadership, critique and leveling', kind: 'Deck', deck: 'dlh1', phase: 3 },
       { id: 'c-suite', title: 'The Chief Design Officer and the C-suite', kind: 'Deck', deck: 'dcs1', phase: 3 }
+    ],
+    // Phase 4a (outline claude/north-star-phase4-proposal.md, approved Nov 29).
+    'chief-digital-officer': [
+      { id: 'chair', title: 'The Chief Digital Officer chair', kind: 'Deck', deck: 'cdc1', phase: 4 },
+      { id: 'transformation', title: 'Digital transformation programs', kind: 'Deck', deck: 'dtp1', phase: 4 },
+      { id: 'transformation-sim', title: 'Digital transformation program', kind: 'Simulation', route: '#run-nsn-3', phase: 4 },
+      { id: 'channels', title: 'Digital channels and e-commerce', kind: 'Deck', deck: 'dce1', phase: 4 },
+      { id: 'platforms', title: 'Platforms and ecosystems', kind: 'Deck', deck: 'pes1', phase: 4 },
+      { id: 'operating-model', title: 'The digital operating model', kind: 'Deck', deck: 'dom1', phase: 4 },
+      { id: 'measuring', title: 'Measuring transformation', kind: 'Deck', deck: 'dmt1', phase: 4 }
     ]
   },
   // Planned topics shown on a lane screen until they are built. Text only: no link ids. From the plan's lanes and phases
   // (Read, claude/product-design-app-plan.md). Phase 1 is built (its rows moved to sections above).
   planned: {
-    'chief-product-officer': [],
-    'chief-design-officer': [],
+    // Phase 4b (decision 4B, Nov 29): each Craft packet and role-play in its own chair's lane.
+    'chief-product-officer': [
+      { title: 'Craft packets: first 90 days; the board portfolio review. Role-plays: a CEO\'s one-customer feature; a CTO pushes back on the roadmap', kind: 'Practice', phase: 4 }
+    ],
+    'chief-design-officer': [
+      { title: 'Craft packet: the business case for a design system. Role-play: a sales leader wants a custom build', kind: 'Practice', phase: 4 }
+    ],
     'chief-digital-officer': [
-      { title: 'The chair, transformation programs, channels and e-commerce, platforms, the digital operating model', kind: 'Decks', phase: 4 },
-      { title: 'Digital transformation program', kind: 'Simulation', phase: 4 },
-      { title: 'Craft packets and role-plays', kind: 'Practice', phase: 4 }
+      { title: 'Craft packet: a transformation roadmap with a legacy channel. Role-play: a business-unit head resists a shared platform', kind: 'Practice', phase: 4 }
     ]
   },
   exam: {}

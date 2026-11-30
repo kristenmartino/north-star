@@ -7,6 +7,7 @@ const { execFileSync } = require('child_process');
 const path = require('path');
 const NJ = require('./numbers.js'), PF = require('./portfolio.js'), PFD = require('../data/portfolio.json');
 const DS = require('./designsystem.js'), DSD = require('../data/designsystem.json');
+const DT = require('./transformation.js'), DTD = require('../data/transformation.json');
 
 function py(file, input, args) { return JSON.parse(execFileSync('python3', ['-I', path.join(__dirname, file)].concat(args || []), { input: input || '', maxBuffer: 1 << 28, timeout: 600000 }).toString()); }
 
@@ -50,7 +51,20 @@ function check(usedFormats) {
     if (Math.abs(DS.score(a, dRefs.vb) - b[1]) > 1e-9) errs.push('design system plan ' + k + ' score: JS ' + DS.score(a, dRefs.vb) + ' vs Python ' + b[1]); }
   n++; if (DS.key(dRefs.best.plan) !== DP.best || Math.abs(dRefs.vb - DP.bestValue) > 1e-6 || DP.ties !== 1 || dRefs.ties !== 1) errs.push('design system: best plan differs or is not unique (JS ' + DS.key(dRefs.best.plan) + ' x' + dRefs.ties + ', Python ' + DP.best + ' x' + DP.ties + ')');
   if (dRefs.beat) errs.push('design system: ' + dRefs.beat + ' plans score above 100');
-  return { errs, n, portfolio: Object.assign(pRefs, { compared: pValid }), designsystem: Object.assign(dRefs, { compared: dCompared }) };
+  // ---- transformation sim (NSN-3): all 117,649 plans; validity must agree for every plan, value and score for every valid one.
+  const tv = DT.validate(DTD); if (tv.length) errs.push('transformation data: ' + tv.join('; '));
+  const tRefs = DT.refs(DTD), TP = py('transformation.py');
+  if (TP.n !== tRefs.n || TP.valid !== tRefs.valid) errs.push('transformation: plan counts differ (JS ' + tRefs.n + '/' + tRefs.valid + ', Python ' + TP.n + '/' + TP.valid + ')');
+  let tCompared = 0;
+  for (const plan of DT.all()) { const k = plan.join(''), a = DT.play(DTD, plan), b = TP.plans[k]; n++;
+    if (a.valid !== !!b) { errs.push('transformation plan ' + k + ': valid in ' + (a.valid ? 'JS' : 'Python') + ' only'); continue; }
+    if (!a.valid) continue;
+    tCompared++; n += 2;
+    if (Math.abs(a.value - b[0]) > 1e-6) errs.push('transformation plan ' + k + ' value: JS ' + a.value + ' vs Python ' + b[0]);
+    if (Math.abs(DT.score(a, tRefs.vb) - b[1]) > 1e-9) errs.push('transformation plan ' + k + ' score differs'); }
+  n++; if (tRefs.best.plan.join('') !== TP.best || Math.abs(tRefs.vb - TP.bestValue) > 1e-6 || TP.ties !== 1 || tRefs.ties !== 1) errs.push('transformation: best plan differs or is not unique (JS ' + tRefs.best.plan.join('') + ' x' + tRefs.ties + ', Python ' + TP.best + ' x' + TP.ties + ')');
+  if (tRefs.beat) errs.push('transformation: ' + tRefs.beat + ' plans score above 100');
+  return { errs, n, portfolio: Object.assign(pRefs, { compared: pValid }), designsystem: Object.assign(dRefs, { compared: dCompared }), transformation: Object.assign(tRefs, { compared: tCompared }) };
 }
 module.exports = { check };
 if (require.main === module) { const r = check(); console.log(r.errs.length ? r.errs.join('\n') : 'ok, ' + r.n + ' values'); }
