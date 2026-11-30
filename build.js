@@ -238,7 +238,8 @@ claim(DSC.id, 'game'); GAMES.push(DSC.id);
 const designsystem = (() => {
   const w = 'design system', R = mc.designsystem, B = R.best, P = DS.params(DSD), F = id => DSD.focuses.find(x => x.id === id);
   const sc = r => DS.score(r, R.vb).toFixed(1), cnt = x => (Math.round(x * 10) / 10).toFixed(1), pct = x => Math.round(100 * x) + '%';
-  const halfText = h => h.people === 0 ? 'nobody' : h.people + (h.people === 1 ? ' person' : ' people') + ' on ' + F(h.focus).name.toLowerCase();
+  const ON = { build: 'building components', adopt: 'supporting adoption', a11y: 'on accessibility work' };
+  const halfText = h => h.people === 0 ? 'nobody' : h.people + (h.people === 1 ? ' person ' : ' people ') + ON[h.focus];
   const planText = r => r.halves.map((h, i) => 'half-year ' + (i + 1) + ', ' + halfText(h)).join('; ');
   const last = r => r.halves[r.halves.length - 1];
   // Design rules: a unique best that uses every focus, is neither the full team every half nor doing nothing.
@@ -261,12 +262,17 @@ const designsystem = (() => {
   if (!(NS.value < BT.value && NA.halves[3].focus === 'adopt' && NA.plan.slice(0, 3).join() === B.plan.slice(0, 3).join() && NA.value < R.vb)) errors.push(w + ' lesson 5: the best no-support plan should score below the big team; the best no-accessibility plan should match the best for three half-years and support in the fourth');
   // Lesson 6: swapping the last two halves is worse.
   const SW = DS.play(DSD, [B.plan[0], B.plan[1], B.plan[3], B.plan[2]]);
+  // The swap ends in the same state: the gap is the third half-year.
+  const lastSame = (a, b) => ['coverage', 'audited'].every(k => Math.abs(a[k] - b[k]) < 1e-9) && Math.abs(a.adopted - b.adopted) < 1e-9;
+  if (!lastSame(last(SW), last(B)) || !(SW.halves[2].adopted < B.halves[2].adopted)) errors.push(w + ' lesson 6: the swapped plan should end where the best plan ends, with fewer teams on the system in half-year 3');
+  let nZero = 0; for (const p of DS.all()) if (Math.abs(DS.play(DSD, p).value) < 1e-9) nZero++;
   if (!(SW.value < NA.value)) errors.push(w + ' lesson 6: accessibility before support should be worth less than never doing accessibility work');
   if (!(+sc(CO) < 0 && +sc(NS) < +sc(BT) && +sc(BT) < +sc(NA) && +sc(NA) < 100)) errors.push(w + ': rounded scores lose their order');
   const V = { company: DSD.company, teams: DSD.teams, person: usd0(DSD.person), maxPeople: DSD.maxPeople, nPlans: R.n.toLocaleString('en-US'), tail: DSD.tail,
     bestText: planText(B), bestCost: usd0(B.cost), bestValue: usd0(B.value), bestAdopted: cnt(last(B).adopted), bestH2People: B.halves[1].people, alt4Value: usd0(A4.value),
     coScore: sc(CO), coAdopted: cnt(last(CO).adopted), btScore: sc(BT), btAdopted: cnt(last(BT).adopted), btCoverage: pct(last(BT).coverage),
-    nsScore: sc(NS), naScore: sc(NA), a11yGain: usd0(R.vb - NA.value), swapValue: usd0(SW.value) };
+    nsScore: sc(NS), naScore: sc(NA), a11yGain: usd0(R.vb - NA.value), swapValue: usd0(SW.value),
+    decayPct: Math.round(100 * P.decay) + '%', nLose: (R.n - R.positive - nZero).toLocaleString('en-US'), bestH3Adopted: cnt(B.halves[2].adopted), swapH3Adopted: cnt(SW.halves[2].adopted) };
   const { out } = simText(DSC, V, w);
   for (const x of DSD.focuses) if (bareAcronym(x.name)) errors.push(w + ': bare colliding acronym in focus ' + x.id);
   const ref = k => ({ k, plan: R[k].plan, text: planText(R[k]), value: R[k].value, cost: R[k].cost, score: R[k].score });

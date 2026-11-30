@@ -28,7 +28,7 @@ module.exports = {
     { id: 'dcs1-2', title: 'The design budget: people, tools, research and the system', status: D, levels: [VP, C], sources: ['dcs1b', 'dcs1e', 'dcs1f', 'dcs1g'], links: [], body: [
       'A design budget has four main lines: people, tools, research (participants, recruiting and platforms) and the design system. (Inferred) For research budgets, User Interviews\' 2025 survey of 180 respondents found headcount took 32%, recruiting and incentives about 20%, and tools and platforms 19%. Respondents named tools and software as the hardest expense to justify. This is one vendor\'s survey of research budgets only; no second source was found. (Read, User Interviews, 2025)',
       'The same survey asked who sets the research budget: the C-suite for 29% of respondents, research or research operations for 20%, and product or design for 18%. (Read, User Interviews, 2025) McKinsey\'s 2020 article says a Chief Design Officer may need an independent budget to succeed, citing Logitech\'s. (Read, McKinsey, 2020)',
-      'An older benchmark: in 2003 Jakob Nielsen recommended about 10% of a project\'s budget for usability, and reported that usability costs fell between 8% and 13% across 863 projects. Single source, more than twenty years old; treat it as history and test it against current data. (Read, Nielsen Norman Group, 2003)',
+      'An older benchmark: in 2003 Jakob Nielsen recommended about 10% of a project\'s budget for usability, and reported that the usability share of project budgets ran between 8% and 13% across 863 projects. Single source, more than twenty years old; treat it as history and test it against current data. (Read, Nielsen Norman Group, 2003)',
       'For the system line, Nielsen Norman Group\'s 2026 article says lean design system teams often reflect underinvestment, which brings burnout, slow delivery and maintenance debt, and advises adding real headcount as the system\'s reach grows; contributors and champions help but do not replace it. It relays zeroheight\'s finding that most system teams have two to five people. dsy1 covers staffing models for the system. (Read, Nielsen Norman Group, 2026; Relayed, from zeroheight)'
     ] },
     { id: 'dcs1-3', title: 'Working with the Chief Product Officer, the CTO and marketing', status: D, levels: [VP, C], sources: ['dcs1b', 'dcs1h', 'dcs1i', 'dcs1d'], links: [], body: [
@@ -63,7 +63,7 @@ module.exports = {
     { id: 'DCS1-05', lesson: 'dcs1-2', level: 'Apply', stem: 'Your design system team of three is burning out as adoption doubles. What does Nielsen Norman Group\'s 2026 article advise?',
       options: ['Add real headcount as the system\'s reach grows', 'Rely on volunteer contributors to absorb the work', 'Freeze new adoption until the team catches up', 'Move the system into each product team\'s backlog'], answer: 0,
       why: 'The article says lean teams often reflect underinvestment and advises adding headcount as reach grows.',
-      whyNot: { 1: 'Contributors and champions help but do not replace team capacity.', 2: 'Freezing adoption works against the system\'s purpose.', 3: 'Splitting ownership leaves no one maintaining the system.' } },
+      whyNot: { 1: 'Contributors and champions add capacity on top of the team; they do not staff it.', 2: 'Freezing adoption works against the system\'s purpose.', 3: 'Splitting ownership leaves no one maintaining the system.' } },
     { id: 'DCS1-06', lesson: 'dcs1-2', level: 'Evaluate', stem: 'A board member cites a rule that usability should get 10% of a project budget. How should you treat it?',
       options: ['As a current standard backed by many recent studies', 'As a legal floor that applies in regulated industries', 'As one 2003 source, to test against your own data', 'As a ceiling that design spending should never pass'], answer: 2,
       why: 'The figure comes from one 2003 Nielsen Norman Group article, so test it against current data.',
@@ -76,7 +76,7 @@ module.exports = {
       options: ['Engineers skip the design system on marketing pages', 'Brand sits in marketing, product design near engineering', 'Sales teams hire their own outside design agencies for decks', 'The company keeps far too many competing brand guidelines'], answer: 1,
       why: 'Jun ties the drift between homepage, product and sales materials to brand and product design sitting apart.',
       whyNot: { 0: 'Jun does not blame engineering.', 2: 'Jun calls sales the most neglected team and names no agencies.', 3: 'Jun does not name too many guidelines as the cause.' } },
-    { id: 'DCS1-09', lesson: 'dcs1-4', level: 'Apply', stem: 'You get five minutes in the quarterly board update. What should design\'s slot carry?',
+    { id: 'DCS1-09', lesson: 'dcs1-4', level: 'Apply', stem: 'You get five minutes in the quarterly board update. What does the lesson suggest design\'s slot carry?',
       options: ['A tour of the new visual identity and award entries', 'A list of every project the team shipped this quarter', 'One target measure, its trend and its business link', 'The full usability study report with its methods'], answer: 2,
       why: 'McKinsey urges one north star metric linked to results; the slot adds the trend and any decision asked.',
       whyNot: { 0: 'Awards and visuals do not give the board an objective measure.', 1: 'An activity list shows output with no link to results.', 3: 'Methods detail belongs with the team; the board needs the result.' } },
@@ -90,7 +90,7 @@ module.exports = {
     { id: 'DCS1C-02', front: 'Porcini on the Chief Design Officer role', back: 'Half business leader, half design leader; the best design is sometimes the wrong call for the business at that moment.' },
     { id: 'DCS1C-03', front: 'Questions to size a Chief Design Officer role', back: 'Which disciplines report to it, whether it holds a budget, which decisions it can make or block.' },
     { id: 'DCS1C-04', front: 'Research budget split (User Interviews, 2025; 180 respondents; single source)', back: 'Headcount 32%, recruiting and incentives about 20%, tools 19%. Tools are the hardest to justify.' },
-    { id: 'DCS1C-05', front: 'Design system funding (Nielsen Norman Group, 2026)', back: 'Lean teams often mean underinvestment; add real headcount as reach grows. Contributors help but do not replace it.' },
+    { id: 'DCS1C-05', front: 'Design system funding (Nielsen Norman Group, 2026)', back: 'Lean teams often mean underinvestment; add real headcount as reach grows. Contributors and champions add capacity on top of dedicated headcount.' },
     { id: 'DCS1C-06', front: 'Top-team roles (McKinsey, 2020)', back: 'Clear roles that do not overlap; decide who owns each type of user insight; shared incentives.' },
     { id: 'DCS1C-07', front: 'Brand and product design (Paul Jun, 2026)', back: 'Brand usually under marketing, product design near engineering; apart, the homepage, product and sales materials drift.' },
     { id: 'DCS1C-08', front: 'Design targets (McKinsey)', back: 'Just over half had no objective way to assess design output (2018); 14% set quantified targets for design leaders (2020).' }
