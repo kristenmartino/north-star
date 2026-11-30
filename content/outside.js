@@ -36,7 +36,15 @@ module.exports = {
   'dr-ux-07': ['Dry Run: Attitudinal and behavioral research (UX-07)', DR + '#dk-ux-07'],
   'dr-ux-08': ['Dry Run: Qualitative and quantitative research (UX-08)', DR + '#dk-ux-08'],
   'dr-dash': ['Dry Run: Dashboard Critique (accessibility flaws among the planted ones)', DR + '#dash'],
-  'br-pc-2': ['Blast Radius: Hiring, levelling and career ladders (pc-2)', BR + '#lesson-pc-2']
+  'br-pc-2': ['Blast Radius: Hiring, levelling and career ladders (pc-2)', BR + '#lesson-pc-2'],
+  // Phase 4a links (Nov 29): Blast Radius lesson ids Read in content/opmodel.js, techstrat.js and people.js (clone ac9e11a);
+  // Run Rate deck dl1 Read in lanes.js (clone 9130d4e).
+  'br-om-1': ['Blast Radius: Who owns what: the technology chairs (om-1)', BR + '#lesson-om-1'],
+  'br-om-2': ['Blast Radius: Centralized, decentralized, hybrid, hub-and-spoke (om-2)', BR + '#lesson-om-2'],
+  'br-ts-5': ['Blast Radius: Modernization sequencing: strangler fig, rewrite, retire (ts-5)', BR + '#lesson-ts-5'],
+  'br-pc-3': ['Blast Radius: ADKAR: how one person changes (pc-3)', BR + '#lesson-pc-3'],
+  'br-pc-4': ['Blast Radius: The ACMP Standard for change management (pc-4)', BR + '#lesson-pc-4'],
+  'rr-dl1': ['Run Rate: Delivering the value offering (dl1)', RR + '#deck-dl1']
 };
 // The app bases, for entries added later: e.g. 'dr-fn-08': ['Dry Run: CAC payback (FN-08)', DR + '#dk-fn-08'].
 Object.defineProperty(module.exports, 'BASES', { value: { DR, GC, IA, RR, BR }, enumerable: false });

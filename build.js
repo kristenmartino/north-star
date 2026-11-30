@@ -29,7 +29,7 @@ const bareAcronym = t => /\b(CDO|CRO|CPO|CCO)\b/.test(String(t).replace(/\((CDO|
 // Link ids use the dash form only (#lane-chief-product-officer, #stage-ns-1-1).
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const ORDER = 'chief-product-officer,chief-design-officer,chief-digital-officer';
-const SIM_ROUTES = ['#run-nsn-1', '#run-nsn-2'];
+const SIM_ROUTES = ['#run-nsn-1', '#run-nsn-2', '#run-nsn-3'];
 for (const ln of L.lanes) {
   if (!ID.test(ln.id)) errors.push('lane ' + ln.id + ': bad id');
   claim(ln.id, 'lane'); laneIds.push(ln.id);
@@ -37,7 +37,7 @@ for (const ln of L.lanes) {
   for (const t of [ln.name, ln.short, ln.blurb]) if (bareAcronym(t)) errors.push('lane ' + ln.id + ': bare colliding acronym in "' + t + '"');
 }
 if (laneIds.join() !== ORDER) errors.push('lanes are ' + ORDER + ' in that order (got ' + laneIds.join() + ')');
-if (L.lanes.filter(l => l.active).map(l => l.id).join() !== 'chief-product-officer,chief-design-officer') errors.push('Phase 1: the Chief Product Officer and Chief Design Officer lanes are open');
+if (L.lanes.filter(l => l.active).map(l => l.id).join() !== ORDER) errors.push('Phase 4a: all three lanes are open');
 const levelIds = (L.levels || []).map(l => l.id);
 if (levelIds.join() !== 'director,vp,c-level') errors.push('levels are director, vp, c-level');
 const badLevels = v => !Array.isArray(v) || !v.length || v.some(x => levelIds.indexOf(x) === -1);
@@ -73,7 +73,10 @@ const OUTLINE = { pom1: { counts: [3, 3, 3, 2, 2, 2], cards: 12 }, dio1: { count
   pog1: { counts: [3, 3, 2, 2, 2], cards: 10 }, pmb1: { counts: [3, 3, 2, 2], cards: 8 }, pcs1: { counts: [3, 3, 2, 2], cards: 8 },
   // Phase 3 (outline claude/north-star-phase3-proposal.md, approved Nov 29): the Chief Design Officer lane.
   dsy1: { counts: [3, 3, 2, 2, 2], cards: 10 }, rso1: { counts: [3, 3, 2, 2], cards: 8 }, dms1: { counts: [3, 3, 2, 2], cards: 8 },
-  axg1: { counts: [3, 3, 2, 2, 2], cards: 10 }, dlh1: { counts: [3, 3, 2, 2, 2], cards: 10 }, dcs1: { counts: [3, 3, 2, 2], cards: 8 } };
+  axg1: { counts: [3, 3, 2, 2, 2], cards: 10 }, dlh1: { counts: [3, 3, 2, 2, 2], cards: 10 }, dcs1: { counts: [3, 3, 2, 2], cards: 8 },
+  // Phase 4a (outline claude/north-star-phase4-proposal.md, approved Nov 29): the Chief Digital Officer lane.
+  cdc1: { counts: [3, 3, 2, 2], cards: 8 }, dtp1: { counts: [3, 3, 2, 2, 2], cards: 10 }, dce1: { counts: [3, 3, 2, 2], cards: 8 },
+  pes1: { counts: [3, 3, 2, 2, 2], cards: 10 }, dom1: { counts: [3, 3, 2, 2, 2], cards: 10 }, dmt1: { counts: [3, 3, 2, 2], cards: 8 } };
 const TIER = /\([^()]*\b(Read|Relayed|Inferred|Computed)\b[^()]*\)\s*$/;
 const words = s => String(s || '').trim().split(/\s+/).filter(Boolean).length;
 const outLink = k => { if (!OUT[k]) { errors.push('unknown outside link ' + k); return null; } return OUT[k]; };
@@ -279,6 +282,45 @@ const designsystem = (() => {
   return Object.assign(out, { data: DSD, vb: R.vb, n: R.n, compared: R.compared, ref: ['best', 'noA11y', 'bigTeam', 'noSupport', 'none', 'componentsOnly'].map(ref) });
 })();
 
+// ---- Digital transformation program (NSN-3): engine math/transformation.js, checked against math/transformation.py
+// above. Every claim the debrief makes is asserted here from the engine.
+const DT = require('./math/transformation.js'), DTD = require('./data/transformation.json'), DTC = require('./content/transformation.js');
+claim(DTC.id, 'game'); GAMES.push(DTC.id);
+const transformation = (() => {
+  const w = 'transformation', R = mc.transformation, B = R.best, I = DTD.initiatives, ix = id => DT.ixOf(DTD, id), it = id => I[ix(id)];
+  const sc = r => DT.score(r, R.vb).toFixed(1), lc = s => s[0].toLowerCase() + s.slice(1);
+  const planText = r => I.map((x, i) => x.name + (r.plan[i] ? ' in quarter ' + r.plan[i] : ' never')).join(', ');
+  const cdp = it('cdp'), app = it('app'), api = it('api'), ret = it('retire'), tr = it('train');
+  if (R.ties !== 1) errors.push(w + ': the best plan should be unique (' + R.ties + ' tie)');
+  if (B.plan.some(s => !s)) errors.push(w + ' lesson 1: the best plan should start every initiative');
+  // Lesson 2: everything in quarter 1 is blocked by the dependency, and its quarter 1 load passes capacity.
+  const AQ1 = DT.loadIn(DTD, R.allAtOnce.plan, 1);
+  if (!(R.allAtOnce.problem && R.allAtOnce.problem.kind === 'dep' && R.allAtOnce.problem.id === 'app' && AQ1 > DTD.capacity)) errors.push(w + ' lesson 2: everything in quarter 1 should fail on the app\'s dependency and over capacity');
+  // Lesson 3: the data platform pays less than the app and retirement, starts first, and three initiatives depend on it (two directly, one through the app).
+  const dependents = I.filter(x => x.dep === 'cdp').map(x => x.name);
+  if (!(cdp.value < app.value && cdp.value < ret.value && B.plan[ix('cdp')] === 1 && dependents.length === 2 && ret.dep === 'app' && app.dep === 'cdp' && R.noCdp.value < R.vb / 2)) errors.push(w + ' lesson 3: the data platform should start first and carry the dependents');
+  // Lesson 4: without training, the retirement and API cannot overlap; the best plan overlaps them in a quarter where training lifts capacity.
+  let crunchQ = null; for (let q = 1; q <= DTD.quarters; q++) { const run = id => B.plan[ix(id)] && q >= B.plan[ix(id)] && q < B.plan[ix(id)] + it(id).dur; if (run('retire') && run('api')) { crunchQ = q; break; } }
+  const crunchLoad = crunchQ && DT.loadIn(DTD, B.plan, crunchQ), capAfter = crunchQ && DT.capacityIn(DTD, B.plan, crunchQ);
+  if (!(tr.value === 0 && crunchQ && crunchLoad === ret.load + api.load && crunchLoad > DTD.capacity && crunchLoad <= capAfter && capAfter === DTD.capacity + tr.capacity && R.noTrain.value < R.vb)) errors.push(w + ' lesson 4: the best plan should overlap retirement and the API in a quarter only training makes room for');
+  // Lesson 5: retirement last; most of its worth arrives in the tail.
+  const retS = B.plan[ix('retire')], retLive = retS + ret.dur, retTail = ret.value * DTD.tail, retWorth = B.items[ix('retire')].worth;
+  if (!(retS === Math.max(...B.plan) && retLive <= DTD.quarters && retTail > retWorth / 2 && R.noRetire.value < R.noTrain.value)) errors.push(w + ' lesson 5: retirement should start last, go live by quarter 8 and earn most of its worth after the plan');
+  // Lesson 6: the tail share of the best plan.
+  const tailValue = B.items.reduce((a, x, i) => a + (x.live ? I[i].value * DTD.tail : 0), 0);
+  if (!(tailValue > 0 && tailValue < B.worth)) errors.push(w + ' lesson 6: the tail should be part of the best plan\'s worth');
+  if (!(+sc(R.noCdp) < +sc(R.noRetire) && +sc(R.noRetire) < +sc(R.noTrain) && +sc(R.noTrain) < 100)) errors.push(w + ': rounded scores lose their order');
+  const V = { company: DTD.company, lastStart: DTD.lastStart, capacity: DTD.capacity, tail: DTD.tail, nValid: R.valid.toLocaleString('en-US'), nPlans: R.n.toLocaleString('en-US'),
+    itemText: listText(I.map(x => x.name + ' (' + lc(x.kind) + ')')), depText: listText(I.filter(x => x.dep).map(x => x.name + ' needs ' + it(x.dep).name)) , trainName: tr.name, trainCap: tr.capacity,
+    bestText: planText(B), bestCost: usd0(B.cost), bestValue: usd0(B.value), appName: app.name, cdpName: cdp.name, cdpLiveEarliest: 1 + cdp.dur, allQ1Load: AQ1,
+    dependents: listText(dependents) + ', and through ' + app.name + ', ' + ret.name, retireName: ret.name, noCdpScore: sc(R.noCdp), noTrainScore: sc(R.noTrain), crunchQ, retireLoad: ret.load, apiName: api.name, apiLoad: api.load, crunchLoad, capAfter,
+    legacy: 'the legacy portal', noRetireScore: sc(R.noRetire), retireLive: retLive, retireTail: usd0(retTail), retireWorth: usd0(retWorth), tailValue: usd0(tailValue) };
+  const { out } = simText(DTC, V, w);
+  for (const x of I) if (bareAcronym(x.name) || bareAcronym(x.blurb) || bareAcronym(x.kind)) errors.push(w + ': bare colliding acronym in ' + x.id);
+  const ref = k => ({ k, plan: R[k].plan, text: planText(R[k]), valid: R[k].valid, problem: R[k].problem, value: R[k].value, cost: R[k].cost, score: R[k].score });
+  return Object.assign(out, { data: DTD, vb: R.vb, n: R.n, nValid: R.valid, compared: R.compared, ref: ['best', 'noTrain', 'noRetire', 'noCdp', 'none', 'allAtOnce'].map(ref) });
+})();
+
 // Engines: no Craft packets or role-plays yet (Phase 4).
 const craft = loadCraft([], { dir: path.join(here, 'build', 'craft'), idPrefix: PREFIX.craft, lessonIds: lessonIdSet, takenIds: new Set() });
 errors.push(...craft.errors);
@@ -305,16 +347,16 @@ if (process.argv.includes('--record')) {
 
 const read = f => fs.readFileSync(path.join(here, f), 'utf8');
 const kitVersion = read('vendor/study-kit/VERSION').split('\n')[0].trim();
-const bank = { levels: L.levels, lanes: L.lanes, sections: L.sections, planned: L.planned, exam: L.exam, craft: craft.packets, runs: sims.runs, roleplays: sims.roleplays, kitVersion, prefix: PREFIX, decks: DECKS, portfolio, designsystem };
+const bank = { levels: L.levels, lanes: L.lanes, sections: L.sections, planned: L.planned, exam: L.exam, craft: craft.packets, runs: sims.runs, roleplays: sims.roleplays, kitVersion, prefix: PREFIX, decks: DECKS, portfolio, designsystem, transformation };
 const LS = String.fromCharCode(0x2028), PS = String.fromCharCode(0x2029);
 const json = JSON.stringify(bank).replace(/<\//g, '<\\/').split(LS).join('\\u2028').split(PS).join('\\u2029');
 const tpl = read('index.src.html');
-for (const t of ['__BANK__', '__STUDY_KIT__', '__SHELL_CSS__', '__KIT_CSS__', '__PF_ENGINE__', '__DS_ENGINE__']) if (tpl.split(t).length !== 2) { console.error('template must contain one ' + t); process.exit(1); }
+for (const t of ['__BANK__', '__STUDY_KIT__', '__SHELL_CSS__', '__KIT_CSS__', '__PF_ENGINE__', '__DS_ENGINE__', '__DT_ENGINE__']) if (tpl.split(t).length !== 2) { console.error('template must contain one ' + t); process.exit(1); }
 const kit = read('vendor/study-kit/study-kit.js').replace(/<\//g, '<\\/');
-const pfEngine = read('math/portfolio.js').replace(/<\//g, '<\\/'), dsEngine = read('math/designsystem.js').replace(/<\//g, '<\\/');
+const pfEngine = read('math/portfolio.js').replace(/<\//g, '<\\/'), dsEngine = read('math/designsystem.js').replace(/<\//g, '<\\/'), dtEngine = read('math/transformation.js').replace(/<\//g, '<\\/');
 const out = tpl.replace('__SHELL_CSS__', () => read('vendor/study-kit/shell.css')).replace('__KIT_CSS__', () => read('vendor/study-kit/study-kit.css'))
-  .replace('__STUDY_KIT__', () => kit).replace('__PF_ENGINE__', () => pfEngine).replace('__DS_ENGINE__', () => dsEngine).replace('__BANK__', () => json);
+  .replace('__STUDY_KIT__', () => kit).replace('__PF_ENGINE__', () => pfEngine).replace('__DS_ENGINE__', () => dsEngine).replace('__DT_ENGINE__', () => dtEngine).replace('__BANK__', () => json);
 fs.mkdirSync(path.join(here, 'build'), { recursive: true });
 fs.writeFileSync(path.join(here, 'build', 'index.html'), out);
 console.log('study-kit', kitVersion, '· lanes', laneIds.length, '(open: ' + L.lanes.filter(l => l.active).map(l => l.id).join(', ') + ') · sections', sectionIds.length,
-  '· decks', DECKS.map(d => d.id + ' ' + d.lessons.length + '/' + d.questions.length + '/' + d.cards.length + ' keys ' + d.keyPositions + ' longest ' + d.keyLongest).join(', ') || 'none', '· craft', craft.packets.length, '· runs', sims.runs.length, '· role-plays', sims.roleplays.length, '· portfolio', portfolio.ref.map(r => r.k + ' ' + r.plan.join('') + ' ' + (r.valid ? r.score.toFixed(1) : 'over budget in Q' + r.overQ)).join(' '), '(' + portfolio.nValid + ' of 15625 valid) · design system', designsystem.ref.map(r => r.k + ' ' + DS.key(r.plan) + ' ' + r.score.toFixed(1)).join(' '), '· values checked', mc.n, '· bytes', Buffer.byteLength(out));
+  '· decks', DECKS.map(d => d.id + ' ' + d.lessons.length + '/' + d.questions.length + '/' + d.cards.length + ' keys ' + d.keyPositions + ' longest ' + d.keyLongest).join(', ') || 'none', '· craft', craft.packets.length, '· runs', sims.runs.length, '· role-plays', sims.roleplays.length, '· portfolio', portfolio.ref.map(r => r.k + ' ' + r.plan.join('') + ' ' + (r.valid ? r.score.toFixed(1) : 'over budget in Q' + r.overQ)).join(' '), '(' + portfolio.nValid + ' of 15625 valid) · design system', designsystem.ref.map(r => r.k + ' ' + DS.key(r.plan) + ' ' + r.score.toFixed(1)).join(' '), '· transformation', transformation.ref.map(r => r.k + ' ' + r.plan.join('') + ' ' + (r.valid ? r.score.toFixed(1) : 'invalid')).join(' '), '· values checked', mc.n, '· bytes', Buffer.byteLength(out));

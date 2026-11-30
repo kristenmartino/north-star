@@ -78,14 +78,15 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
 <script>__STUDY_KIT__</script>
 <script>__PF_ENGINE__</script>
 <script>__DS_ENGINE__</script>
+<script>__DT_ENGINE__</script>
 <script>
 (function () {
   'use strict';
-  const K = window.StudyKit, PE = window.PortfolioEngine, DE = window.DesignSystemEngine, app = document.getElementById('app');
+  const K = window.StudyKit, PE = window.PortfolioEngine, DE = window.DesignSystemEngine, TE = window.TransformationEngine, app = document.getElementById('app');
   const APP = 'north-star';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '\'': '&#39;' }[c]));
   const X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-  const LANES = BANK.lanes, SECTIONS = BANK.sections, PLANNED = BANK.planned, DECKS = BANK.decks, PFB = BANK.portfolio, PFD = PFB.data, DSB = BANK.designsystem, DSD = DSB.data;
+  const LANES = BANK.lanes, SECTIONS = BANK.sections, PLANNED = BANK.planned, DECKS = BANK.decks, PFB = BANK.portfolio, PFD = PFB.data, DSB = BANK.designsystem, DSD = DSB.data, DTB = BANK.transformation, DTD = DTB.data;
   const laneById = id => LANES.find(l => l.id === id);
   const deckById = id => DECKS.find(d => d.id === id);
   const QS = {}, LESSONS = {}, CARDS = {};
@@ -94,7 +95,7 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
   let SCREEN = 'home', VIEW = {}, SAMPLE = null;
 
   // ---- stores (study-kit's save helper): prefs, deck progress, the portfolio sim. One document each under data/users/<uid>/.
-  const status = () => { for (const [id, st] of [['prefs-saved', prefs], ['deck-saved', decks], ['pf-saved', pf], ['ds-saved', ds]]) { const el = document.getElementById(id); if (el && st) el.textContent = st.statusText(); } };
+  const status = () => { for (const [id, st] of [['prefs-saved', prefs], ['deck-saved', decks], ['pf-saved', pf], ['ds-saved', ds], ['dt-saved', dt]]) { const el = document.getElementById(id); if (el && st) el.textContent = st.statusText(); } };
   const keep = ok => x => { const o = {}; if (!x || typeof x !== 'object') return o; for (const k in x) if (ok(k) && x[k] && typeof x[k] === 'object' && typeof x[k].ts === 'number') o[k] = JSON.parse(JSON.stringify(x[k])); return o; };
   const prefs = K.save.createStore({ localKey: APP + ':prefs:v1', doc: 'prefs', field: 'prefs', normalize: keep(k => k === 'lane' || k === 'levels'),
     onRemote() { if (SCREEN === 'home' || SCREEN === 'lane') host.keepScroll(); }, onStatus: () => status() });
@@ -108,7 +109,11 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
   // the last finished plan and the best score.
   const ds = K.save.createStore({ localKey: APP + ':ds:v1', doc: 'ds', field: 'ds', normalize: keep(k => /^(game|last|best)$/.test(k)),
     onRemote() { if (SCREEN === 'ds' || SCREEN === 'lane') host.keepScroll(); }, onStatus: () => status() });
-  prefs.loadLocal(); decks.loadLocal(); pf.loadLocal(); ds.loadLocal();
+  // The transformation sim: the run in progress ('game': the quarter, the starts so far and this quarter's picks), the last
+  // finished plan and the best score.
+  const dt = K.save.createStore({ localKey: APP + ':dt:v1', doc: 'dt', field: 'dt', normalize: keep(k => /^(game|last|best)$/.test(k)),
+    onRemote() { if (SCREEN === 'dt' || SCREEN === 'lane') host.keepScroll(); }, onStatus: () => status() });
+  prefs.loadLocal(); decks.loadLocal(); pf.loadLocal(); ds.loadLocal(); dt.loadLocal();
 
   // ---- theme (this device only)
   const THEME_KEY = APP + ':theme';
@@ -406,7 +411,71 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
       '<article class="card prose" style="display:grid;gap:10px"><h2 class="ttl" style="font-size:18px">What the numbers say</h2>' + DSB.lesson.map(t => '<p>' + esc(t) + '</p>').join('') + readNext(DSB) + '</article>' +
       '<div class="row"><button class="btn btn-primary" data-act="ds-again">Try another plan</button><a class="btn" href="#lane-' + esc(simBack('#run-nsn-2')) + '">Back to the lane</a></div>' + foot() + '</main>';
   }
-  const SIMS = { '#run-nsn-1': { B: PFB, meta: () => pfMeta() }, '#run-nsn-2': { B: DSB, meta: () => dsMeta() } };
+
+  // ---- Digital transformation program (NSN-3, app-side engine math/transformation.js; Phase 4a, approved Nov 29)
+  // game: { q: the quarter being decided (1 to lastStart), start: per initiative the quarter it started (0 if not yet),
+  // pick: per initiative whether to start it this quarter }.
+  const DT_RV = 1, dtCur = v => v && v.rv === DT_RV ? v : undefined, NI = DTD.initiatives.length;
+  const dtGame = () => { const g = dtCur(dt.get('game'));
+    if (!g || g.done || !(g.q >= 1 && g.q <= DTD.lastStart) || !Array.isArray(g.start) || g.start.length !== NI || !Array.isArray(g.pick) || g.pick.length !== NI) return undefined;
+    return { q: g.q, start: g.start.map(x => x >= 1 && x < g.q ? x : 0), pick: g.pick.map((x, i) => !!x && !(g.start[i] >= 1 && g.start[i] < g.q)) }; };
+  const dtSave = g => dt.put('game', { ts: Date.now(), rv: DT_RV, q: g.q, start: g.start, pick: g.pick });
+  const dtPlanNow = g => g.start.map((s, i) => s || (g.pick[i] ? g.q : 0));
+  const dtMeta = () => { const g = dtGame(), b = dtCur(dt.get('best')); return g ? 'In progress · quarter ' + g.q + ' of ' + DTD.lastStart : NI + ' initiatives · 8 quarters · capacity ' + DTD.capacity + (b ? ' · best ' + b.score.toFixed(1) : ''); };
+  const dtIni = id => DTD.initiatives.find(x => x.id === id);
+  const depLive = (g, x) => { if (!x.dep) return true; const j = DTD.initiatives.findIndex(y => y.id === x.dep), s = g.start[j]; return s && s + DTD.initiatives[j].dur <= g.q; };
+  function renderDt() {
+    const g = dtGame(), last = dtCur(dt.get('last'));
+    if (g) return renderDtQuarter(g);
+    if (VIEW.debrief && last) return renderDtDebrief(last);
+    app.innerHTML = host.header(DTB.title, 'lane', simBack('#run-nsn-3'), 'Back to the lane', 'Draft') + '<main class="wrap" style="display:grid;gap:12px">' + briefCard(DTB) +
+      '<section class="card" style="display:grid;gap:10px"><div class="row"><button class="btn btn-primary" data-act="dt-start">Start quarter 1</button>' + (last ? '<button class="btn" data-act="dt-debrief">Last plan\'s debrief</button>' : '') + '</div>' +
+      '<p class="note" id="dt-saved">' + esc(dt.statusText()) + '</p></section>' + foot() + '</main>';
+  }
+  function renderDtQuarter(g) {
+    const q = g.q, plan = dtPlanNow(g), load = TE.loadIn(DTD, plan, q), cap = TE.capacityIn(DTD, plan, q), over = load > cap;
+    app.innerHTML = host.header(DTB.title, 'lane', simBack('#run-nsn-3'), 'Back to the lane', 'Quarter ' + q + ' of ' + DTD.lastStart) + '<main class="wrap" style="display:grid;gap:12px">' +
+      '<section class="card" style="display:grid;gap:10px" aria-live="polite"><h2 class="ttl" style="font-size:18px">Quarter ' + q + ': what starts</h2>' +
+      statRow('dt-live', [['Change load this quarter', String(load)], ['Capacity', String(cap)], ['Cost this quarter', usd(DTD.initiatives.reduce((a, x, i) => a + (plan[i] && q >= plan[i] && q < plan[i] + x.dur ? x.cost : 0), 0))]]) +
+      '<div class="meter' + (over ? ' over' : '') + '" role="meter" aria-label="Change load" aria-valuemin="0" aria-valuemax="' + cap + '" aria-valuenow="' + load + '"><span style="width:' + Math.min(100, 100 * load / cap).toFixed(1) + '%"></span></div>' +
+      '<p class="note" id="dt-load">' + (over ? 'Over capacity by ' + (load - cap) + '. Start less this quarter to lock it in.' : 'Room for ' + (cap - load) + ' more load this quarter.') + '</p></section>' +
+      '<section aria-labelledby="dti-h" style="display:grid;gap:10px"><div class="section-h"><h2 id="dti-h">Initiatives</h2><span class="hint">Cost a quarter · load · value once live</span></div>' +
+      DTD.initiatives.map((x, i) => { const s = g.start[i], live = s && s + x.dur <= q, running = s && !live, ok = depLive(g, x);
+        const state = live ? 'Live since quarter ' + (s + x.dur) : running ? 'Running since quarter ' + s + ', live in quarter ' + (s + x.dur) : null;
+        return '<div class="bet' + (s ? ' off' : '') + '" id="ini-' + esc(x.id) + '"><div class="hd"><b>' + esc(x.name) + '</b><span class="amt">' + (state ? esc(state) : x.dur + (x.dur === 1 ? ' quarter' : ' quarters')) + '</span></div><span class="k">' + esc(x.kind) + ' · ' + usd(x.cost) + ' a quarter · load ' + x.load + ' · ' + (x.value ? usd(x.value) + ' a quarter once live' : 'raises capacity by ' + x.capacity) + '</span>' +
+          '<p class="note" style="margin:0">' + esc(x.blurb) + '</p>' +
+          (s ? '' : ok ? '<div class="fs" role="group" aria-label="Start or wait: ' + esc(x.name) + '"><button class="tog" data-act="dt-pick" data-id="' + esc(x.id) + '" data-v="1" aria-pressed="' + g.pick[i] + '">Start now</button><button class="tog" data-act="dt-pick" data-id="' + esc(x.id) + '" data-v="0" aria-pressed="' + !g.pick[i] + '">Wait</button></div>'
+            : '<p class="note" style="margin:0">Waits for ' + esc(dtIni(x.dep).name) + ' to go live.</p>') + '</div>'; }).join('') + '</section>' +
+      '<section class="card" style="display:grid;gap:8px"><div class="row"><button class="btn btn-primary" data-act="dt-lock"' + (over ? ' disabled aria-disabled="true"' : '') + '>' + (q < DTD.lastStart ? 'Lock in quarter ' + q : 'Lock in quarter ' + q + ' and run to quarter ' + DTD.quarters) + '</button><button class="btn btn-quiet" data-act="dt-quit">Abandon this run</button></div>' +
+      '<p class="note" id="dt-saved">' + esc(dt.statusText()) + '</p></section>' + foot() + '</main>';
+  }
+  function dtFinish(plan) {
+    const r = TE.play(DTD, plan), sc = TE.score(r, DTB.vb), b = dtCur(dt.get('best'));
+    dt.put('last', { ts: Date.now(), rv: DT_RV, plan });
+    if (r.valid && (!b || sc > b.score)) dt.put('best', { ts: Date.now(), rv: DT_RV, score: sc });
+    dt.put('game', { ts: Date.now(), rv: DT_RV, done: true });
+    VIEW = { debrief: true };
+  }
+  const DT_NAMES = { best: 'Best plan', noTrain: 'Best plan with no training', noRetire: 'Best plan that never retires the legacy portal', noCdp: 'Best plan that skips the data platform', none: 'Do nothing', allAtOnce: 'Start everything in quarter 1' };
+  const qText = (s, x) => s ? 'Q' + s + (s + x.dur <= DTD.quarters ? ', live Q' + (s + x.dur) : ', not live by Q' + DTD.quarters) : 'Never';
+  function renderDtDebrief(last) {
+    const plan = last.plan, r = TE.play(DTD, plan), sc = TE.score(r, DTB.vb), best = dtCur(dt.get('best')), B = TE.play(DTD, DTB.ref[0].plan);
+    if (!r.valid) { dt.put('last', { ts: Date.now(), rv: DT_RV, plan: TE.NONE() }); return renderDt(); }
+    const rows = [['You', r.value, r.cost, sc, true]].concat(DTB.ref.map(x => [DT_NAMES[x.k], x.value, x.cost, x.score, x.valid, x])).sort((a, b) => (b[4] ? b[3] : -1e9) - (a[4] ? a[3] : -1e9));
+    app.innerHTML = host.header('Debrief · ' + DTB.title, 'lane', simBack('#run-nsn-3'), 'Back to the lane', sc.toFixed(1)) + '<main class="wrap" style="display:grid;gap:12px">' +
+      '<section class="card" style="display:grid;gap:10px"><div class="row">' + draftChip(DTB) + '</div>' + statRow('dt-score', [['Your score', sc.toFixed(1)], ['Value after cost', usd(r.value)], ['Cost', usd(r.cost)], ['Your best so far', best ? best.score.toFixed(1) : '—']]) +
+      '<p class="note" id="dt-verdict">' + (sc >= 100 - 1e-9 ? 'You found the best plan.' : 'The best plan is worth ' + usd(DTB.vb - r.value) + ' more after cost.') + '</p></section>' +
+      '<section aria-labelledby="dtx-h"><div class="section-h"><h2 id="dtx-h">Initiative by initiative</h2><span class="hint">You against the best plan</span></div><div class="card scroll" style="padding:4px 8px"><table class="t" id="dt-items"><thead><tr><th>Initiative</th><th>You</th><th>Your net</th><th>Best</th><th>Best net</th></tr></thead><tbody>' +
+      DTD.initiatives.map((x, i) => '<tr><td>' + esc(x.name) + '</td><td>' + qText(plan[i], x) + '</td><td>' + usd(r.items[i].net) + '</td><td>' + qText(B.plan[i], x) + '</td><td>' + usd(B.items[i].net) + '</td></tr>').join('') + '</tbody></table></div></section>' +
+      '<section aria-labelledby="dtq-h"><div class="section-h"><h2 id="dtq-h">Change load by quarter</h2><span class="hint">Load / capacity</span></div><div class="card scroll" style="padding:4px 8px"><table class="t" id="dt-quarters"><thead><tr><th>Quarter</th><th>You</th><th>Best plan</th></tr></thead><tbody>' +
+      r.quarters.map((x, i) => '<tr><td>Q' + x.q + '</td><td>' + x.load + ' / ' + x.capacity + '</td><td>' + B.quarters[i].load + ' / ' + B.quarters[i].capacity + '</td></tr>').join('') + '</tbody></table></div></section>' +
+      '<section class="card scroll" style="padding:4px 8px"><table class="t" id="dt-compare"><thead><tr><th>Plan</th><th>Value after cost</th><th>Cost</th><th>Score</th></tr></thead><tbody>' +
+      rows.map(x => '<tr' + (x[0] === 'You' ? ' style="font-weight:700"' : '') + '><td>' + esc(x[0]) + '</td>' + (x[4] ? '<td>' + usd(x[1]) + '</td><td>' + usd(x[2]) + '</td><td>' + x[3].toFixed(1) + '</td>' : '<td colspan="3">Not allowed: ' + esc(x[5].problem.kind === 'dep' ? dtIni(x[5].problem.id).name + ' needs ' + dtIni(x[5].problem.dep).name + ' live first' : 'quarter ' + x[5].problem.q + ' over capacity') + '</td>') + '</tr>').join('') + '</tbody></table>' +
+      '<ul class="src" style="margin:8px 0">' + DTB.ref.map(x => '<li><b>' + esc(DT_NAMES[x.k]) + ':</b> ' + esc(x.text) + '</li>').join('') + '</ul></section>' +
+      '<article class="card prose" style="display:grid;gap:10px"><h2 class="ttl" style="font-size:18px">What the numbers say</h2>' + DTB.lesson.map(t => '<p>' + esc(t) + '</p>').join('') + readNext(DTB) + '</article>' +
+      '<div class="row"><button class="btn btn-primary" data-act="dt-again">Try another plan</button><a class="btn" href="#lane-' + esc(simBack('#run-nsn-3')) + '">Back to the lane</a></div>' + foot() + '</main>';
+  }
+  const SIMS = { '#run-nsn-1': { B: PFB, meta: () => pfMeta() }, '#run-nsn-2': { B: DSB, meta: () => dsMeta() }, '#run-nsn-3': { B: DTB, meta: () => dtMeta() } };
 
   function foot() {
     const t = theme();
@@ -414,7 +483,7 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
       '<p>Engines: study-kit ' + esc(BANK.kitVersion) + '. Claude grading and role-plays work when this page is open in Claude; everything else works without it.</p></footer>';
   }
 
-  const SCREENS = Object.assign({ home: renderHome, lane: renderLane, deck: renderDeck, lesson: renderLesson, practice: renderPractice, cards: renderCards, pf: renderPf, ds: renderDs }, craft.screens, sims.screens);
+  const SCREENS = Object.assign({ home: renderHome, lane: renderLane, deck: renderDeck, lesson: renderLesson, practice: renderPractice, cards: renderCards, pf: renderPf, ds: renderDs, dt: renderDt }, craft.screens, sims.screens);
   const ACT = Object.assign({
     home() { history.replaceState(null, '', location.pathname + location.search); host.go('home', {}); },
     lane(t) { const l = laneById(t.dataset.id); if (!l || !l.active) return; prefs.put('lane', { ts: Date.now(), v: l.id }); history.replaceState(null, '', '#lane-' + l.id); host.go('lane', { id: l.id }); },
@@ -449,7 +518,19 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
       g.h++; dsSave(g); host.render(); window.scrollTo(0, 0); },
     'ds-quit'() { host.confirm('Abandon this run?', 'Your choices so far are discarded.', 'Abandon', () => { ds.put('game', { ts: Date.now(), rv: DS_RV, done: true }); host.go('ds', {}); }); },
     'ds-debrief'() { host.go('ds', { debrief: true }); },
-    'ds-again'() { host.go('ds', {}); }
+    'ds-again'() { host.go('ds', {}); },
+    'dt-start'() { dtSave({ q: 1, start: DTD.initiatives.map(() => 0), pick: DTD.initiatives.map(() => false) }); host.go('dt', {}); },
+    'dt-pick'(t) { const g = dtGame(), i = DTD.initiatives.findIndex(x => x.id === t.dataset.id); if (!g || i === -1 || g.start[i] || !depLive(g, DTD.initiatives[i])) return; g.pick[i] = t.dataset.v === '1'; dtSave(g); host.keepScroll(); },
+    'dt-lock'() { const g = dtGame(); if (!g) return; const plan = dtPlanNow(g);
+      if (TE.loadIn(DTD, plan, g.q) > TE.capacityIn(DTD, plan, g.q)) return host.toast('Over capacity. Start less this quarter.');
+      if (g.q === DTD.lastStart) { const p = TE.problem(DTD, plan); if (p) return host.toast(p.kind === 'capacity' ? 'Quarter ' + p.q + ' would go over capacity with what is already running. Start less now.' : 'A dependency is not live.'); dtFinish(plan); return host.go('dt', { debrief: true }); }
+      const nxt = { q: g.q + 1, start: plan, pick: DTD.initiatives.map(() => false) };
+      const fut = TE.problem(DTD, plan);
+      if (fut && fut.kind === 'capacity' && fut.q > g.q && plan.every((s, i) => !s || s <= g.q)) return host.toast('Quarter ' + fut.q + ' would go over capacity with what is already running. Start less now.');
+      dtSave(nxt); host.render(); window.scrollTo(0, 0); },
+    'dt-quit'() { host.confirm('Abandon this run?', 'Your choices so far are discarded.', 'Abandon', () => { dt.put('game', { ts: Date.now(), rv: DT_RV, done: true }); host.go('dt', {}); }); },
+    'dt-debrief'() { host.go('dt', { debrief: true }); },
+    'dt-again'() { host.go('dt', {}); }
   }, craft.actions, sims.actions);
   function render() { (SCREENS[SCREEN] || renderHome)(); }
 
@@ -463,6 +544,7 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
     if ((m = /^#lesson-([a-z][a-z0-9]*-\d+)$/.exec(h || '')) && LESSONS[m[1]]) { host.go('lesson', { id: m[1] }); return true; }
     if (h === '#run-nsn-1') { host.go('pf', {}); return true; }
     if (h === '#run-nsn-2') { host.go('ds', {}); return true; }
+    if (h === '#run-nsn-3') { host.go('dt', {}); return true; }
     return craft.route(h) || sims.route(h);
   }
   document.addEventListener('click', e => { const t = e.target.closest('[data-act]'); if (!t || t.disabled) return; const fn = ACT[t.dataset.act]; if (fn) fn(t, e); });
@@ -481,10 +563,10 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
     try { const fn = await C.use('sample'); if (typeof fn === 'function') { SAMPLE = fn; if (SCREEN !== 'home' && SCREEN !== 'lane') host.keepScroll(); } } catch (e) { /* not granted */ }
     try {
       const db = await C.use('db'), user = await C.use('user'), uid = user && await user.id();
-      if (db && uid) { prefs.attach(db, uid); decks.attach(db, uid); pf.attach(db, uid); ds.attach(db, uid); craft.attach(db, uid); sims.attach(db, uid); if (SCREEN === 'home' || SCREEN === 'lane') host.keepScroll(); }
+      if (db && uid) { prefs.attach(db, uid); decks.attach(db, uid); pf.attach(db, uid); ds.attach(db, uid); dt.attach(db, uid); craft.attach(db, uid); sims.attach(db, uid); if (SCREEN === 'home' || SCREEN === 'lane') host.keepScroll(); }
     } catch (e) { /* saved on this device only */ }
   })();
-  window.__ns = { craft, sims, prefs, decks, pf, ds, host };
+  window.__ns = { craft, sims, prefs, decks, pf, ds, dt, host };
 })();
 </script>
 </body>

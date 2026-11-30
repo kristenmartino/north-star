@@ -1,0 +1,22 @@
+{
+ "company": "Lattice Health",
+ "note": "Fictional. The simulation's assumptions, chosen to be plausible in shape; none is a benchmark. Six digital initiatives over eight quarters. The learner chooses the quarter each one starts, from quarter 1 to quarter 6, or never. An initiative runs for its duration (in quarters), costing cost each quarter it runs within the eight; it goes live at the start of the quarter after it finishes and from then on delivers value each quarter, through quarter 8 and for tail more quarters after the plan (the value it keeps paying; no further cost). An initiative with a dependency can start only once that dependency is live. Change load: each running initiative puts its load on the organization in every quarter it runs, and the total in a quarter may not pass the change capacity. Staff training raises the change capacity by its capacity amount from the quarter after it finishes. Value of a plan = value delivered (including the tail) minus cost. Doing nothing is worth 0.",
+ "quarters": 8,
+ "lastStart": 6,
+ "capacity": 3,
+ "tail": 4,
+ "initiatives": [
+  { "id": "cdp", "name": "Customer data platform", "kind": "Data foundation", "dur": 3, "cost": 300000, "load": 1, "value": 150000, "dep": null,
+    "blurb": "One record of each patient and customer across the systems. Mostly technical work, and other initiatives build on it." },
+  { "id": "app", "name": "Patient app", "kind": "New digital channel", "dur": 2, "cost": 250000, "load": 2, "value": 300000, "dep": "cdp",
+    "blurb": "Booking, messages and records on the phone. It needs the customer data platform live first." },
+  { "id": "sched", "name": "Self-service scheduling", "kind": "Process change", "dur": 2, "cost": 150000, "load": 2, "value": 180000, "dep": null,
+    "blurb": "Patients book and move appointments online; front-desk staff change how they work." },
+  { "id": "api", "name": "Partner API", "kind": "Platform", "dur": 3, "cost": 200000, "load": 1, "value": 160000, "dep": "cdp",
+    "blurb": "Lets payers and partner apps connect to Lattice Health's data. It needs the customer data platform live first." },
+  { "id": "retire", "name": "Retire the legacy portal", "kind": "Decommissioning", "dur": 2, "cost": 150000, "load": 3, "value": 250000, "dep": "app",
+    "blurb": "Moves every patient off the old web portal and shuts it down, saving its running costs. It needs the patient app live first, and it asks a lot of staff and patients." },
+  { "id": "train", "name": "Staff digital training", "kind": "Change capacity", "dur": 1, "cost": 100000, "load": 1, "value": 0, "dep": null, "capacity": 2,
+    "blurb": "Trains staff on the new ways of working. It earns nothing by itself and raises how much change the organization can take." }
+ ]
+}

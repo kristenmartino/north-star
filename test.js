@@ -12,7 +12,7 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = (() => { try { return require('playwright'); } catch (e) { return require('/opt/npm-tools/node_modules/playwright'); } })();
 const { overflow, shell, WIDTHS, SCHEMES } = require('./vendor/study-kit/widths.js');
-const PE = require('./math/portfolio.js'), DE = require('./math/designsystem.js');
+const PE = require('./math/portfolio.js'), DE = require('./math/designsystem.js'), TE = require('./math/transformation.js');
 
 const SCRATCH = process.env.SCRATCH || require('os').tmpdir();
 // claude.ai serves the artifact body inside its own document; shell() reproduces that wrapper.
@@ -24,7 +24,8 @@ const URL = 'file://' + file;
 const BANK = JSON.parse(/const BANK = (.*?);<\/script>/s.exec(html)[1]);
 const PFB = BANK.portfolio, PFD = PFB.data, PF_REFS = PE.refs(PFD), REF = k => PFB.ref.find(x => x.k === k);
 const DSB = BANK.designsystem, DSD = DSB.data, DS_REFS = DE.refs(DSD), DREF = k => DSB.ref.find(x => x.k === k);
-const OUTLINE = { pom1: [6, 15, 12], dio1: [5, 12, 10], psv1: [5, 12, 10], ppi1: [5, 12, 10], prm1: [4, 10, 8], pog1: [5, 12, 10], pmb1: [4, 10, 8], pcs1: [4, 10, 8], dsy1: [5, 12, 10], rso1: [4, 10, 8], dms1: [4, 10, 8], axg1: [5, 12, 10], dlh1: [5, 12, 10], dcs1: [4, 10, 8] };
+const DTB = BANK.transformation, DTD = DTB.data, DT_REFS = TE.refs(DTD), TREF = k => DTB.ref.find(x => x.k === k);
+const OUTLINE = { pom1: [6, 15, 12], dio1: [5, 12, 10], psv1: [5, 12, 10], ppi1: [5, 12, 10], prm1: [4, 10, 8], pog1: [5, 12, 10], pmb1: [4, 10, 8], pcs1: [4, 10, 8], dsy1: [5, 12, 10], rso1: [4, 10, 8], dms1: [4, 10, 8], axg1: [5, 12, 10], dlh1: [5, 12, 10], dcs1: [4, 10, 8], cdc1: [4, 10, 8], dtp1: [5, 12, 10], dce1: [4, 10, 8], pes1: [5, 12, 10], dom1: [5, 12, 10], dmt1: [4, 10, 8] };
 const BARE = t => /\b(CDO|CRO|CPO|CCO)\b/.test(String(t).replace(/\((CDO|CRO|CPO|CCO)\)/g, ''));
 const NO_NATIVE = () => { for (const k of ['alert', 'confirm', 'prompt']) window[k] = () => { throw new Error('native ' + k + ' called'); }; };
 
@@ -84,6 +85,21 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     return (await page.locator('#ds-score .v').first().textContent()).trim();
   };
 
+  // Plays a transformation plan (six start quarters, 0 for never) through the page; returns the debrief score text.
+  const playDt = async (page, plan, opts) => {
+    await go(page, '', '.lanebtn'); await go(page, '#run-nsn-3', '[data-act="dt-start"], [data-act="dt-lock"]');
+    if (await page.locator('[data-act="dt-start"]').count()) await act(page, 'dt-start');
+    for (let q = 1; q <= DTD.lastStart; q++) {
+      await page.waitForSelector('[data-act="dt-lock"]');
+      for (let i = 0; i < DTD.initiatives.length; i++) { const t = page.locator('[data-act="dt-pick"][data-id="' + DTD.initiatives[i].id + '"][data-v="' + (plan[i] === q ? 1 : 0) + '"]'); if (await t.count()) await t.click(); }
+      if (opts && opts.reloadAt === q) { await page.reload(); await page.waitForSelector('[data-act="dt-lock"]');
+        ok((await page.locator('.playtop .meta').textContent()) === 'Quarter ' + q + ' of ' + DTD.lastStart, 'transformation: a reload mid-run keeps quarter ' + q); }
+      await act(page, 'dt-lock');
+    }
+    await page.waitForSelector('#dt-score');
+    return (await page.locator('#dt-score .v').first().textContent()).trim();
+  };
+
   // ---- 1. every screen, every width, both themes (system scheme and the forced opposite theme)
   const lessonIds = [].concat(...BANK.decks.map(d => d.lessons.map(l => l.id)));
   for (const w of WIDTHS) for (const scheme of SCHEMES) {
@@ -111,13 +127,19 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     await act(page, 'ds-lock'); await page.waitForSelector('#ds-sofar'); await fit(page, tag + ' design system half-year 2 with the table');
     await act(page, 'ds-quit'); await page.waitForSelector('.cfm'); await page.locator('[data-cfm="ok"]').click(); await page.waitForSelector('[data-act="ds-start"]');
     await playDs(page, DREF('best').plan); await fit(page, tag + ' design system debrief');
+    await go(page, '#run-nsn-3', '[data-act="dt-start"]'); await fit(page, tag + ' transformation briefing');
+    await act(page, 'dt-start'); await page.waitForSelector('[data-act="dt-lock"]'); await page.locator('[data-act="dt-pick"][data-v="1"]').first().click(); await fit(page, tag + ' transformation quarter 1');
+    await act(page, 'dt-quit'); await page.waitForSelector('.cfm'); await page.locator('[data-cfm="ok"]').click(); await page.waitForSelector('[data-act="dt-start"]');
+    await playDt(page, TREF('best').plan); await fit(page, tag + ' transformation debrief');
+    await go(page, '#lane-chief-digital-officer', '.secrow'); await fit(page, tag + ' Chief Digital Officer lane');
     await go(page, '', '.lanebtn');
     await act(page, 'theme', scheme === 'dark' ? 'light' : 'dark');
     ok(await page.evaluate(() => document.documentElement.getAttribute('data-theme')) === (scheme === 'dark' ? 'light' : 'dark'), tag + ' theme switch sets data-theme');
     await fit(page, tag + ' home, forced other theme');
-    for (const h of ['#lane-chief-product-officer', '#lane-chief-design-officer', '#run-nsn-1', '#run-nsn-2'].concat(BANK.decks.map(d => '#deck-' + d.id), lessonIds.slice(0, 2).map(id => '#lesson-' + id))) { await go(page, h); await fit(page, tag + ' forced other theme ' + h); }
+    for (const h of ['#lane-chief-product-officer', '#lane-chief-design-officer', '#run-nsn-1', '#run-nsn-2', '#run-nsn-3', '#lane-chief-digital-officer'].concat(BANK.decks.map(d => '#deck-' + d.id), lessonIds.slice(0, 2).map(id => '#lesson-' + id))) { await go(page, h); await fit(page, tag + ' forced other theme ' + h); }
     await go(page, '#run-nsn-1', '[data-act="pf-debrief"]'); await act(page, 'pf-debrief'); await page.waitForSelector('#pf-score'); await fit(page, tag + ' portfolio debrief, forced other theme');
     await go(page, '#run-nsn-2', '[data-act="ds-debrief"]'); await act(page, 'ds-debrief'); await page.waitForSelector('#ds-score'); await fit(page, tag + ' design system debrief, forced other theme');
+    await go(page, '#run-nsn-3', '[data-act="dt-debrief"]'); await act(page, 'dt-debrief'); await page.waitForSelector('#dt-score'); await fit(page, tag + ' transformation debrief, forced other theme');
     await ctx.close();
   }
 
@@ -128,16 +150,17 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     ok(/North Star/.test(await page.locator('.brand').textContent()), 'brand reads North Star');
     const lanes = await page.locator('.lanebtn').evaluateAll(b => b.map(x => ({ id: x.dataset.id, off: x.disabled, t: x.textContent })));
     ok(lanes.map(l => l.id).join() === 'chief-product-officer,chief-design-officer,chief-digital-officer', 'lane order ' + lanes.map(l => l.id).join());
-    ok(lanes.filter(l => !l.off).map(l => l.id).join() === 'chief-product-officer,chief-design-officer', 'Phase 1: the Chief Product Officer and Chief Design Officer lanes are open');
-    ok(lanes.filter(l => l.off).length === 1 && lanes.filter(l => l.off).every(l => /Later$/.test(l.t)), 'the Chief Digital Officer lane shows Later');
+    ok(lanes.filter(l => !l.off).map(l => l.id).join() === 'chief-product-officer,chief-design-officer,chief-digital-officer', 'Phase 4a: all three lanes are open');
     const names = ['Chief Product Officer', 'Chief Design Officer', 'Chief Digital Officer'];
     ok(names.every((n, i) => lanes[i].t.indexOf(n) === 0), 'lane names use full titles');
     const text = await page.locator('main').textContent();
     ok(!/\b(CDO|CRO|CPO|CCO)\b/.test(text.replace(/\((CDO|CRO|CPO|CCO)\)/g, '')), 'no bare colliding acronyms on the home screen');
-    await page.locator('.lanebtn[data-id="chief-digital-officer"]').click({ force: true }); await page.waitForTimeout(100);
-    ok(await page.locator('.lanebtn').count() === 3, 'a Later lane does not open');
-    await page.goto(URL + '#lane-chief-digital-officer'); await page.waitForSelector('.lanebtn');
-    ok(await page.locator('.planrow').count() === 0, 'route to a Later lane falls back to the lane picker');
+    await act(page, 'lane', 'chief-digital-officer'); await page.waitForSelector('.secrow');
+    ok(/#lane-chief-digital-officer$/.test(page.url()), 'opening the Chief Digital Officer lane sets its route');
+    ok((await page.locator('.secrow[id]').evaluateAll(r => r.map(x => x.id))).join() === 'chief-digital-officer-chair,chief-digital-officer-transformation,chief-digital-officer-transformation-sim,chief-digital-officer-channels,chief-digital-officer-platforms,chief-digital-officer-operating-model,chief-digital-officer-measuring', 'Chief Digital Officer sections in order (Phase 4a)');
+    ok(await page.locator('a.itemrow[href="#run-nsn-3"]').count() === 1, 'the digital lane lists the transformation sim');
+    for (const d of BANK.decks) ok(await page.locator('a.itemrow[href="#deck-' + d.id + '"]').count() === (d.lane === 'chief-digital-officer' ? 1 : 0), 'the digital lane lists the decks of its own lane (' + d.id + ')');
+    ok(!BARE(await page.locator('main').textContent()), 'no bare colliding acronyms on the digital lane');
     await page.goto(URL); await page.waitForSelector('.lanebtn');
     await act(page, 'lane', 'chief-product-officer'); await page.waitForSelector('.secrow');
     ok(/#lane-chief-product-officer$/.test(page.url()), 'opening the Chief Product Officer lane sets #lane-chief-product-officer');
@@ -161,7 +184,7 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     await page.reload(); await page.waitForSelector('.secrow');
     ok(await pressed() === 'director:false,vp:false,c-level:true', 'level filter survives a reload');
     await act(page, 'level', 'director'); await act(page, 'level', 'vp');
-    ok(/#lane-chief-product-officer$/.test(page.url()) && await page.locator('.secrow').count() === 8, 'lane route survives a reload');
+    ok(/#lane-chief-product-officer$/.test(page.url()) && await page.locator('.secrow[id]').count() === 8, 'lane route survives a reload');
     // in-page confirm: focus on Cancel; Cancel, Escape and an outside click cancel; OK runs the action
     const res = [];
     await page.exposeFunction('__cfmDone', v => res.push(v));
@@ -181,7 +204,7 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     ok(/Saved on this device/.test(await page.locator('#prefs-saved').textContent()), 'save line without Claude');
     ok(BANK.craft.length === 0 && BANK.runs.length === 0 && BANK.roleplays.length === 0, 'Phase 1: no Craft packets or role-plays yet');
     await go(page, '#lane-chief-design-officer', '.secrow');
-    ok(await page.locator('.planrow').count() === BANK.planned['chief-design-officer'].length && BANK.planned['chief-design-officer'].length === 0, 'design lane: nothing left in Planned (Phase 3 complete)');
+    ok(await page.locator('.planrow').count() === BANK.planned['chief-design-officer'].length && BANK.planned['chief-design-officer'].length === 1, 'design lane: only its Craft packet and role-play left in Planned (Phase 4b)');
     ok(await page.locator('a.itemrow[href="#run-nsn-2"]').count() === 1, 'the design lane lists the design system sim');
     for (const d of BANK.decks) ok(await page.locator('a.itemrow[href="#deck-' + d.id + '"]').count() === (d.lane === 'chief-design-officer' ? 1 : 0), 'the design lane lists the decks of its own lane (' + d.id + ')');
     ok((await page.locator('.secrow[id]').evaluateAll(r => r.map(x => x.id))).join() === secIds('chief-design-officer'), 'Chief Design Officer sections and ids: ' + (secIds('chief-design-officer') || 'none until the decks are switched on'));
@@ -312,6 +335,38 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     await ctx.close();
   }
 
+  // ---- 2e. the transformation sim (NSN-3): reference plans through the page equal the engine; dependencies; capacity; reload; abandon
+  {
+    const { ctx, page } = await newPage();
+    ok(DTB.compared === DT_REFS.valid && DTB.nValid === DT_REFS.valid && DT_REFS.n === 117649, 'transformation: the build compared every valid plan (' + DT_REFS.valid + ' of 117,649)');
+    ok(TREF('best').plan.join('') === DT_REFS.best.plan.join('') && DT_REFS.ties === 1, 'transformation: the bank\'s best plan is the engine\'s unique best');
+    await go(page, '#run-nsn-3', '[data-act="dt-start"]');
+    const brief = await page.locator('main').textContent();
+    ok(DTB.briefing.every(p => brief.indexOf(p) !== -1) && !BARE(brief), 'transformation: briefing shown, no bare acronym');
+    await act(page, 'dt-start'); await page.waitForSelector('[data-act="dt-lock"]');
+    ok(await page.locator('[data-act="dt-pick"][data-id="app"]').count() === 0 && /Waits for Customer data platform/.test(await page.locator('#ini-app').textContent()), 'transformation: an initiative waits for its dependency');
+    for (const id of ['cdp', 'sched', 'train']) await page.locator('[data-act="dt-pick"][data-id="' + id + '"][data-v="1"]').click();
+    ok(await page.locator('[data-act="dt-lock"]').isDisabled() && /Over capacity by 1/.test(await page.locator('#dt-load').textContent()) && await page.locator('.meter.over').count() === 1, 'transformation: load past capacity disables the lock and says by how much');
+    await page.locator('[data-act="dt-pick"][data-id="train"][data-v="0"]').click();
+    ok(await page.locator('[data-act="dt-lock"]').isEnabled(), 'transformation: back within capacity, the lock works');
+    await act(page, 'dt-quit'); await page.waitForSelector('.cfm'); await page.locator('[data-cfm="ok"]').click(); await page.waitForSelector('[data-act="dt-start"]');
+    ok(!(await page.evaluate(() => { const g = window.__ns.dt.get('game'); return g && !g.done; })), 'transformation: abandon discards the run');
+    for (const k of ['noCdp', 'noRetire', 'none', 'noTrain', 'best']) {
+      const s = await playDt(page, TREF(k).plan, k === 'noRetire' ? { reloadAt: 4 } : null), want = TE.score(TE.play(DTD, TREF(k).plan), DT_REFS.vb).toFixed(1);
+      ok(s === want && want === TREF(k).score.toFixed(1), 'transformation: the ' + k + ' plan scores ' + s + ' through the page (engine ' + want + ')');
+    }
+    ok(/You found the best plan/.test(await page.locator('#dt-verdict').textContent()), 'transformation: the best plan scores 100.0');
+    const B = TE.play(DTD, TREF('best').plan), usd = v => '$' + Math.round(v).toLocaleString('en-US');
+    const rows = await page.locator('#dt-items tbody tr').evaluateAll(r => r.map(x => x.children[2].textContent));
+    ok(rows.length === 6 && B.items.every((x, i) => rows[i] === usd(x.net)), 'transformation: the initiative table equals the engine');
+    const qRows = await page.locator('#dt-quarters tbody tr').evaluateAll(r => r.map(x => x.children[1].textContent));
+    ok(qRows.join() === B.quarters.map(x => x.load + ' / ' + x.capacity).join(), 'transformation: the load table equals the engine');
+    ok((await page.locator('#dt-compare tbody tr').count()) === DTB.ref.length + 1 && /Not allowed: Patient app needs Customer data platform live first/.test(await page.locator('#dt-compare').textContent()), 'transformation: the comparison lists every reference plan and yours, with everything-at-once marked not allowed');
+    const dTxt = await page.locator('main').textContent();
+    ok(DTB.lesson.every(p => dTxt.indexOf(p) !== -1) && !BARE(dTxt), 'transformation: the debrief shows every lesson paragraph, no bare acronym');
+    await ctx.close();
+  }
+
   // ---- 3. idle-write check (study-kit's method): a database that returns keys sorted; no writes once idle
   {
     const STORE = {};
@@ -339,7 +394,7 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     for (const doc of ['prefs', 'pf'].concat(D0 ? ['decks'] : [])) ok((n['data/users/u_loop/' + doc] || 0) >= 1, 'idle-write: ' + doc + ' document written (' + JSON.stringify(n) + ')');
     ok(D0 || !n['data/users/u_loop/decks'], 'idle-write: no decks document while there are no decks');
     ok(JSON.stringify(n2) === JSON.stringify(n), 'idle-write: no further writes once idle (' + JSON.stringify(n) + ' then ' + JSON.stringify(n2) + ')');
-    ok(!n['data/users/u_loop/craft'] && !n['data/users/u_loop/sims'] && !n['data/users/u_loop/ds'], 'idle-write: empty Craft, Simulations and design system documents are never written');
+    ok(!n['data/users/u_loop/craft'] && !n['data/users/u_loop/sims'] && !n['data/users/u_loop/ds'] && !n['data/users/u_loop/dt'], 'idle-write: empty Craft, Simulations, design system and transformation documents are never written');
     const d = await page.evaluate(() => window.__docs['data/users/u_loop/prefs']);
     ok(d && d.prefs && d.prefs.lane && d.prefs.lane.v === 'chief-product-officer', 'idle-write: prefs hold the lane ' + JSON.stringify(d && d.prefs));
     ok(d && d.prefs && d.prefs.levels && d.prefs.levels.v.join() === 'vp,c-level', 'idle-write: prefs hold the level filter');
