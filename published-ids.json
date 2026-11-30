@@ -1,12 +1,88 @@
 {
  "note": "Link ids already published (lanes, sections, craft, sims, lessons, questions, cards, decks, games). Links from other apps depend on them; never remove or rename one. Run `node build.js --record` after a publish.",
- "lanes": [],
- "sections": [],
+ "lanes": [
+  "chief-product-officer",
+  "chief-design-officer",
+  "chief-digital-officer"
+ ],
+ "sections": [
+  "chief-product-officer-operating-model",
+  "chief-product-officer-portfolio-sim",
+  "chief-design-officer-design-in-the-org"
+ ],
  "craft": [],
  "sims": [],
- "lessons": [],
- "questions": [],
- "cards": [],
- "decks": [],
- "games": []
+ "lessons": [
+  "pom1-1",
+  "pom1-2",
+  "pom1-3",
+  "pom1-4",
+  "pom1-5",
+  "pom1-6",
+  "dio1-1",
+  "dio1-2",
+  "dio1-3",
+  "dio1-4",
+  "dio1-5"
+ ],
+ "questions": [
+  "POM1-01",
+  "POM1-02",
+  "POM1-03",
+  "POM1-04",
+  "POM1-05",
+  "POM1-06",
+  "POM1-07",
+  "POM1-08",
+  "POM1-09",
+  "POM1-10",
+  "POM1-11",
+  "POM1-12",
+  "POM1-13",
+  "POM1-14",
+  "POM1-15",
+  "DIO1-01",
+  "DIO1-02",
+  "DIO1-03",
+  "DIO1-04",
+  "DIO1-05",
+  "DIO1-06",
+  "DIO1-07",
+  "DIO1-08",
+  "DIO1-09",
+  "DIO1-10",
+  "DIO1-11",
+  "DIO1-12"
+ ],
+ "cards": [
+  "POM1C-01",
+  "POM1C-02",
+  "POM1C-03",
+  "POM1C-04",
+  "POM1C-05",
+  "POM1C-06",
+  "POM1C-07",
+  "POM1C-08",
+  "POM1C-09",
+  "POM1C-10",
+  "POM1C-11",
+  "POM1C-12",
+  "DIO1C-01",
+  "DIO1C-02",
+  "DIO1C-03",
+  "DIO1C-04",
+  "DIO1C-05",
+  "DIO1C-06",
+  "DIO1C-07",
+  "DIO1C-08",
+  "DIO1C-09",
+  "DIO1C-10"
+ ],
+ "decks": [
+  "pom1",
+  "dio1"
+ ],
+ "games": [
+  "NSN-1"
+ ]
 }
