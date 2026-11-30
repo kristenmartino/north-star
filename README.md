@@ -40,6 +40,14 @@ Product, design and digital leadership study app: the Chief Product Officer, Chi
 - The transformation sim NSN-3 (`#run-nsn-3`, section `chief-digital-officer-transformation-sim`): Lattice Health, six initiatives, start quarters 1 to 6 or never, change capacity 3 (training adds 2), four tail quarters. Data `data/transformation.json`, engine `math/transformation.js` (initiative by initiative), twin `math/transformation.py` (quarter by quarter); `math/check.js` compares all 117,649 plans (1,267 allowed) on every build. Score 100 × value ÷ best value. Saved in `dt`.
 - Blind check record: `docs/blind-check-phase4a.md`.
 
+## Content (Phase 4b, Draft): Craft packets and role-plays
+- Same approved outline (`claude/north-star-phase4-proposal.md`); each packet and role-play sits in its own chair's lane, in sections `<lane>-cases` and `<lane>-role-plays`.
+- Craft packets (`content/craft/ns-N.js`, `craft-src/ns-N-*.md`): NS-1 first 90 days as Chief Product Officer; NS-2 a portfolio review for the board (Chief Product Officer); NS-3 the business case for a design system (Chief Design Officer); NS-4 a transformation roadmap around a legacy channel (Chief Digital Officer). Routes `#packet-ns-1`.
+- Role-plays (`content/roleplay/nsl-N.js`): NSL-1 the CEO wants a feature for one customer; NSL-2 the Chief Technology Officer pushes back on the roadmap (both Chief Product Officer); NSL-3 a sales leader wants a custom build (Chief Design Officer); NSL-4 a business-unit head resists a shared platform (Chief Digital Officer). Routes `#rp-nsl-1`.
+- Numbers: per-item files `math/num/<group>.js` with Python twins `math/num/<group>.py` (groups ns1..ns4, nl1..nl4), merged by `math/numbers.js` and `math/numbers.py`.
+- Validated by study-kit's `loadCraft` and `validateSims`. Lattice Health throughout.
+- Blind check record: `docs/blind-check-phase4b.md`.
+
 ## Build and test
 ```sh
 node build.js        # build/index.html

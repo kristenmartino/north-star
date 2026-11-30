@@ -35,7 +35,10 @@ module.exports = {
       { id: 'roadmaps', title: 'Roadmaps for boards and customers', kind: 'Deck', deck: 'prm1', phase: 2 },
       { id: 'org', title: 'Product org design and leveling', kind: 'Deck', deck: 'pog1', phase: 2 },
       { id: 'metrics', title: 'Product metrics at board level', kind: 'Deck', deck: 'pmb1', phase: 2 },
-      { id: 'c-suite', title: 'The Chief Product Officer and the C-suite', kind: 'Deck', deck: 'pcs1', phase: 2 }
+      { id: 'c-suite', title: 'The Chief Product Officer and the C-suite', kind: 'Deck', deck: 'pcs1', phase: 2 },
+      // Phase 4b (decision 4B, Nov 29): this chair's Craft packets and role-plays.
+      { id: 'cases', title: 'Craft packets', kind: 'Craft packets', phase: 4 },
+      { id: 'role-plays', title: 'Role-plays', kind: 'Role-plays', phase: 4 }
     ],
     'chief-design-officer': [
       // ---- PHASE 1 DECKS (switch on with DECKS_ON below once content/dio1.js passes DECKCHECK=dio1) ----
@@ -47,7 +50,10 @@ module.exports = {
       { id: 'measuring-design', title: 'Measuring design', kind: 'Deck', deck: 'dms1', phase: 3 },
       { id: 'accessibility', title: 'Accessibility as a governance program', kind: 'Deck', deck: 'axg1', phase: 3 },
       { id: 'leadership', title: 'Design leadership, critique and leveling', kind: 'Deck', deck: 'dlh1', phase: 3 },
-      { id: 'c-suite', title: 'The Chief Design Officer and the C-suite', kind: 'Deck', deck: 'dcs1', phase: 3 }
+      { id: 'c-suite', title: 'The Chief Design Officer and the C-suite', kind: 'Deck', deck: 'dcs1', phase: 3 },
+      // Phase 4b (decision 4B, Nov 29): this chair's Craft packets and role-plays.
+      { id: 'cases', title: 'Craft packets', kind: 'Craft packets', phase: 4 },
+      { id: 'role-plays', title: 'Role-plays', kind: 'Role-plays', phase: 4 }
     ],
     // Phase 4a (outline claude/north-star-phase4-proposal.md, approved Nov 29).
     'chief-digital-officer': [
@@ -57,22 +63,14 @@ module.exports = {
       { id: 'channels', title: 'Digital channels and e-commerce', kind: 'Deck', deck: 'dce1', phase: 4 },
       { id: 'platforms', title: 'Platforms and ecosystems', kind: 'Deck', deck: 'pes1', phase: 4 },
       { id: 'operating-model', title: 'The digital operating model', kind: 'Deck', deck: 'dom1', phase: 4 },
-      { id: 'measuring', title: 'Measuring transformation', kind: 'Deck', deck: 'dmt1', phase: 4 }
+      { id: 'measuring', title: 'Measuring transformation', kind: 'Deck', deck: 'dmt1', phase: 4 },
+      // Phase 4b (decision 4B, Nov 29): this chair's Craft packets and role-plays.
+      { id: 'cases', title: 'Craft packets', kind: 'Craft packets', phase: 4 },
+      { id: 'role-plays', title: 'Role-plays', kind: 'Role-plays', phase: 4 }
     ]
   },
   // Planned topics shown on a lane screen until they are built. Text only: no link ids. From the plan's lanes and phases
   // (Read, claude/product-design-app-plan.md). Phase 1 is built (its rows moved to sections above).
-  planned: {
-    // Phase 4b (decision 4B, Nov 29): each Craft packet and role-play in its own chair's lane.
-    'chief-product-officer': [
-      { title: 'Craft packets: first 90 days; the board portfolio review. Role-plays: a CEO\'s one-customer feature; a CTO pushes back on the roadmap', kind: 'Practice', phase: 4 }
-    ],
-    'chief-design-officer': [
-      { title: 'Craft packet: the business case for a design system. Role-play: a sales leader wants a custom build', kind: 'Practice', phase: 4 }
-    ],
-    'chief-digital-officer': [
-      { title: 'Craft packet: a transformation roadmap with a legacy channel. Role-play: a business-unit head resists a shared platform', kind: 'Practice', phase: 4 }
-    ]
-  },
+  planned: { 'chief-product-officer': [], 'chief-design-officer': [], 'chief-digital-officer': [] },
   exam: {}
 };
