@@ -85,7 +85,7 @@ module.exports = {
       options: ['All at once for the full life of the project', 'Every year, through the annual budget round only', 'Only after the service reaches Live and shows benefits', 'In tranches, with reviews agreed in advance'], answer: 3,
       why: 'The guidance releases funding in tranches, with reviews set in advance at milestones or on a schedule.',
       whyNot: { 0: 'The guidance splits funding into tranches.', 1: 'Reviews can follow milestones or run every six months.', 2: 'Funding is released through Beta, before Live.' } },
-    { id: 'DOM1-09', lesson: 'dom1-4', level: 'Analyze', stem: 'After a Chief Digital Officer joins beside the CIO and CTO, managers cannot say who owns app development. What does McKinsey blame?',
+    { id: 'DOM1-09', lesson: 'dom1-4', level: 'Analyze', stem: 'After a Chief Digital Officer joins beside the CIO and CTO, managers cannot say who owns app development. What does McKinsey warn can increase confusion and power struggles?',
       options: ['Too few digital leaders on the executive committee', 'New roles added without an aligned operating model', 'A CIO who spends too much time with customers', 'A board that reviews digital work too often'], answer: 1,
       why: 'McKinsey warns that new digital roles without an aligned operating model add confusion and power struggles.',
       whyNot: { 0: 'The article says companies already average close to two such leaders.', 2: 'MIT CISR links customer time with top-performing CIOs.', 3: 'The article does not discuss board review frequency.' } },

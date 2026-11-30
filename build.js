@@ -308,13 +308,21 @@ const transformation = (() => {
   if (!(retS === Math.max(...B.plan) && retLive <= DTD.quarters && retTail > retWorth / 2 && R.noRetire.value < R.noTrain.value)) errors.push(w + ' lesson 5: retirement should start last, go live by quarter 8 and earn most of its worth after the plan');
   // Lesson 6: the tail share of the best plan.
   const tailValue = B.items.reduce((a, x, i) => a + (x.live ? I[i].value * DTD.tail : 0), 0);
+  // The earliest the retirement can start: the chain data platform -> app -> retirement.
+  const retireEarliest = 1 + cdp.dur + app.dur;
+  if (!(retireEarliest === DTD.lastStart && retS === retireEarliest)) errors.push(w + ' lesson 5: the dependency chain should make quarter ' + DTD.lastStart + ' the earliest and only start for retirement');
+  // Lesson 6: the best plan judged with no tail.
+  const noTail = Object.assign({}, DTD, { tail: 0 }); let inPlan = null;
+  for (const p of DT.all()) { const r = DT.play(noTail, p); if (r.valid && (!inPlan || r.value > inPlan.value)) inPlan = r; }
+  if (!(inPlan.plan[ix('retire')] === 0 && inPlan.plan[ix('api')] === 0 && inPlan.plan[ix('train')] === 0)) errors.push(w + ' lesson 6: with no tail the best plan should skip retirement, the API and training');
   if (!(tailValue > 0 && tailValue < B.worth)) errors.push(w + ' lesson 6: the tail should be part of the best plan\'s worth');
   if (!(+sc(R.noCdp) < +sc(R.noRetire) && +sc(R.noRetire) < +sc(R.noTrain) && +sc(R.noTrain) < 100)) errors.push(w + ': rounded scores lose their order');
   const V = { company: DTD.company, lastStart: DTD.lastStart, capacity: DTD.capacity, tail: DTD.tail, nValid: R.valid.toLocaleString('en-US'), nPlans: R.n.toLocaleString('en-US'),
     itemText: listText(I.map(x => x.name + ' (' + lc(x.kind) + ')')), depText: listText(I.filter(x => x.dep).map(x => x.name + ' needs ' + it(x.dep).name)) , trainName: tr.name, trainCap: tr.capacity,
     bestText: planText(B), bestCost: usd0(B.cost), bestValue: usd0(B.value), appName: app.name, cdpName: cdp.name, cdpLiveEarliest: 1 + cdp.dur, allQ1Load: AQ1,
     dependents: listText(dependents) + ', and through ' + app.name + ', ' + ret.name, retireName: ret.name, noCdpScore: sc(R.noCdp), noTrainScore: sc(R.noTrain), crunchQ, retireLoad: ret.load, apiName: api.name, apiLoad: api.load, crunchLoad, capAfter,
-    legacy: 'the legacy portal', noRetireScore: sc(R.noRetire), retireLive: retLive, retireTail: usd0(retTail), retireWorth: usd0(retWorth), tailValue: usd0(tailValue) };
+    legacy: 'the legacy portal', noRetireScore: sc(R.noRetire), retireLive: retLive, retireTail: usd0(retTail), retireWorth: usd0(retWorth), tailValue: usd0(tailValue), retireEarliest, bestWorth: usd0(B.worth),
+    inPlanText: listText(I.filter((x, i) => inPlan.plan[i]).map((x) => x.name + ' in quarter ' + inPlan.plan[ix(x.id)])) + ', and nothing else' };
   const { out } = simText(DTC, V, w);
   for (const x of I) if (bareAcronym(x.name) || bareAcronym(x.blurb) || bareAcronym(x.kind)) errors.push(w + ': bare colliding acronym in ' + x.id);
   const ref = k => ({ k, plan: R[k].plan, text: planText(R[k]), valid: R[k].valid, problem: R[k].problem, value: R[k].value, cost: R[k].cost, score: R[k].score });

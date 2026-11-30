@@ -34,6 +34,12 @@ Product, design and digital leadership study app: the Chief Product Officer, Chi
 - The design system sim NSN-2 (`#run-nsn-2`, section `chief-design-officer-design-system-sim`): Lattice Health, eight product teams, four half-years; each half the team size (0 to 4) and a focus (build, adoption support, accessibility). Data `data/designsystem.json`, engine `math/designsystem.js` (team count), twin `math/designsystem.py` (each team's chance, exact fractions); `math/check.js` compares all 28,561 plans on every build. Score 100 × value ÷ best value (doing nothing is 0). Saved in `ds`.
 - Blind check record: `docs/blind-check-phase3.md`.
 
+## Content (Phase 4a, Draft): the Chief Digital Officer lane
+- Outline: `claude/north-star-phase4-proposal.md` (approved Nov 29: 4a decks and sim, then 4b; Craft packets and role-plays each in its own chair's lane).
+- Decks: `content/cdc1.js` the Chief Digital Officer chair; `dtp1.js` digital transformation programs; `dce1.js` digital channels and e-commerce; `pes1.js` platforms and ecosystems; `dom1.js` the digital operating model; `dmt1.js` measuring transformation. Sections `chief-digital-officer-chair`, `-transformation`, `-channels`, `-platforms`, `-operating-model`, `-measuring`.
+- The transformation sim NSN-3 (`#run-nsn-3`, section `chief-digital-officer-transformation-sim`): Lattice Health, six initiatives, start quarters 1 to 6 or never, change capacity 3 (training adds 2), four tail quarters. Data `data/transformation.json`, engine `math/transformation.js` (initiative by initiative), twin `math/transformation.py` (quarter by quarter); `math/check.js` compares all 117,649 plans (1,267 allowed) on every build. Score 100 × value ÷ best value. Saved in `dt`.
+- Blind check record: `docs/blind-check-phase4a.md`.
+
 ## Build and test
 ```sh
 node build.js        # build/index.html

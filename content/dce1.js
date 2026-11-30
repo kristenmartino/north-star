@@ -41,12 +41,12 @@ module.exports = {
     { id: 'dce1-4', title: 'Digital sales measures for decisions', status: D, levels: [DIR, VP, C], sources: ['dce1k', 'dce1b', 'dce1a'], links: ['dr-lc-01'], body: [
       'Shopify\'s metrics guide lists measures along the path to purchase: sessions, added-to-cart and reached-checkout rates, cart abandonment, conversion rate, average order value, returning customer rate, return rate, acquisition cost and lifetime value. Dry Run\'s cards hold the formulas; LC-01 covers the funnel stages. (Read, Shopify, 2026)',
       'At the executive level, each measure answers one question. Acquisition cost against lifetime value says whether growth pays for itself. Returning customer rate says whether the experience brings people back. Return rate and order-level margin say whether revenue survives fulfillment. Conversion and cart abandonment say where the experience leaks. (Inferred)',
-      'McKinsey\'s 2020 article gives a rule of thumb that a direct model is viable when lifetime value is about twice acquisition cost before scaling, and says acquiring a customer can cost up to five times as much as keeping one. Its 2017 article relays tougher venture capital tests, such as gross margin per customer at least six times acquisition cost. The two disagree and neither gives a method; treat both as single-source rules of thumb. (Read, McKinsey, 2020 and 2017; Relayed, from venture firms)'
+      'McKinsey\'s 2020 article gives a rule of thumb that a direct model is viable when lifetime value is about twice acquisition cost before scaling, and says acquiring a customer can cost up to five times as much as keeping one. Its 2017 article relays tougher venture capital tests, such as gross margin per customer at least six times acquisition cost. The two set different bars, and neither gives a method; treat both as single-source rules of thumb. (Inferred) (Read, McKinsey, 2020 and 2017; Relayed, from venture firms)'
     ] }
   ],
   questions: [
     { id: 'DCE1-01', lesson: 'dce1-1', level: 'Remember', stem: 'Which role for a brand\'s direct channel does McKinsey say brings the most retailer conflict?',
-      options: ['Insight and innovation engine', 'Platform for the brand experience', 'Sales driver run like a retailer', 'Omnichannel marketing engine'], answer: 2,
+      options: ['Insight and innovation engine', 'A place to control the brand experience', 'Sales driver run like a retailer', 'An omnichannel engine'], answer: 2,
       why: 'McKinsey says conflict with retail partners grows as the direct channel\'s role moves toward sales.',
       whyNot: { 0: 'Testing products and prices competes least with retailers.', 1: 'Controlling the brand story leaves the sale with partners.', 3: 'This role finishes many sales at retailers.' } },
     { id: 'DCE1-02', lesson: 'dce1-1', level: 'Apply', stem: 'A consumer brand plans a direct site. What should its leaders decide first, per McKinsey\'s 2020 article?',
@@ -87,7 +87,7 @@ module.exports = {
       whyNot: { 1: 'No source ties it to accounting standards.', 2: 'The venture tests relayed in 2017 are stricter.', 3: 'It is a floor for viability, if anything.' } }
   ],
   cards: [
-    { id: 'DCE1C-01', front: 'Four roles for a direct channel (McKinsey, 2017)', back: 'Insight and innovation engine, brand experience platform, omnichannel engine, sales driver. Retailer conflict grows toward sales.' },
+    { id: 'DCE1C-01', front: 'Four roles for a direct channel (McKinsey, 2017)', back: 'Insight and innovation engine, place to control the brand experience, omnichannel engine, sales driver. Retailer conflict grows toward sales.' },
     { id: 'DCE1C-02', front: 'First decision for a direct channel (McKinsey, 2020)', back: 'Its role: added sales, brand differentiation, consumer insight or a mix. Prices generally match retail.' },
     { id: 'DCE1C-03', front: 'Selling direct: benefits and risks (BCG, 2021)', back: 'Owned data, personalization, tests, price control, defense. Risks: channel conflict, early fulfillment cost, costly acquisitions.' },
     { id: 'DCE1C-04', front: 'Marketplace trade-off (McKinsey, 2020)', back: 'Reach and new customers; margin pressure, cannibalization, less control, limited data. Large: traffic. Niche: price control.' },

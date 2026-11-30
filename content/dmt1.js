@@ -49,7 +49,7 @@ module.exports = {
       options: ['They are much easier to measure than lag indicators', 'They are easier to influence before results set in', 'They replace the need for a financial baseline', 'They are the measures the Treasury requires'], answer: 1,
       why: 'The guide says lead indicators are harder to measure but easier to influence; lag indicators are hard to change once they appear.',
       whyNot: { 0: 'The guide says lead indicators are the harder ones to measure.', 2: 'The guide asks for baselines for every measure.', 3: 'The guide gives no Treasury rule on lead indicators.' } },
-    { id: 'DMT1-02', lesson: 'dmt1-1', level: 'Apply', stem: 'A transformation dashboard shows only features shipped and budget spent. Which BCG recommendation does it miss?',
+    { id: 'DMT1-02', lesson: 'dmt1-1', level: 'Apply', stem: 'A transformation dashboard shows only delivery measures: features shipped and budget spent. Which BCG recommendation does it miss?',
       options: ['Tracking defect rates for each release', 'Reporting monthly to the steering committee', 'Counting the functionality delivered per team', 'Value measures such as customer migration'], answer: 3,
       why: 'BCG pairs delivery measures with value measures, such as customer migration and processing done without human intervention.',
       whyNot: { 0: 'Defect rates are another delivery measure.', 1: 'BCG\'s point concerns what is measured, more than how often.', 2: 'Functionality delivered is already a delivery measure.' } },
