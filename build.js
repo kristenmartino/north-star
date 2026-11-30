@@ -67,7 +67,10 @@ for (const ln of L.lanes.filter(l => l.active)) if (!(L.sections[ln.id] || []).l
 const FL = NUM.flat(NUM.compute()), used = new Map();
 const fill = (s, w) => { try { String(s).replace(/\{\{([a-z0-9.]+)(?:\|([^}]+))?\}\}/gi, (m, k, f) => { used.set(k + '|' + (f || '0'), [k, f || '0']); if (!f && typeof FL[k] === 'number' && !Number.isInteger(FL[k])) errors.push(w + ': {{' + k + '}} is ' + FL[k] + ' but has no format, so it prints rounded to a whole number'); return ''; }); return NUM.fill(s, FL); } catch (e) { errors.push(w + ': ' + e.message); return s; } };
 const BLOOM = ['Remember', 'Understand', 'Apply', 'Analyze', 'Evaluate', 'Create'];
-const OUTLINE = { pom1: { counts: [3, 3, 3, 2, 2, 2], cards: 12 }, dio1: { counts: [3, 3, 2, 2, 2], cards: 10 } };
+const OUTLINE = { pom1: { counts: [3, 3, 3, 2, 2, 2], cards: 12 }, dio1: { counts: [3, 3, 2, 2, 2], cards: 10 },
+  // Phase 2 (outline claude/north-star-phase2-proposal.md, approved Nov 29): the Chief Product Officer lane.
+  psv1: { counts: [3, 3, 2, 2, 2], cards: 10 }, ppi1: { counts: [3, 3, 2, 2, 2], cards: 10 }, prm1: { counts: [3, 3, 2, 2], cards: 8 },
+  pog1: { counts: [3, 3, 2, 2, 2], cards: 10 }, pmb1: { counts: [3, 3, 2, 2], cards: 8 }, pcs1: { counts: [3, 3, 2, 2], cards: 8 } };
 const TIER = /\([^()]*\b(Read|Relayed|Inferred|Computed)\b[^()]*\)\s*$/;
 const words = s => String(s || '').trim().split(/\s+/).filter(Boolean).length;
 const outLink = k => { if (!OUT[k]) { errors.push('unknown outside link ' + k); return null; } return OUT[k]; };

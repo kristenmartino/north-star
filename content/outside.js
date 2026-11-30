@@ -5,7 +5,28 @@
 const DR = 'https://claude.ai/artifact/1kZMmGtxwBPidFEo3Uwfea',   // Dry Run
   GC = 'https://claude.ai/artifact/FA9wJXoytrZgYyirLzyhtC',        // Going Concern
   IA = 'https://claude.ai/artifact/QYnRq1waW4tqzRKHHVBD7H',        // Inspect & Adapt
-  RR = 'https://claude.ai/artifact/KykV6ysX5EGn7ayaYZt6xy';        // Run Rate
-module.exports = {};
+  RR = 'https://claude.ai/artifact/KykV6ysX5EGn7ayaYZt6xy',        // Run Rate
+  BR = 'https://claude.ai/artifact/QbeJDU4G7k8QAM4pEM5DJw';        // Blast Radius
+// Phase 2 links. Dry Run card ids Read in dry-run-app decks/pa_cards.py (order gives the number; Run Rate's links to
+// LC-03..08 and EN-01 use the same numbering); Going Concern deck keys in tools/decks.py; Run Rate deck ids in its
+// lanes.js; Blast Radius lesson ids in content/board.js (local clone 8689fba). All Nov 29.
+module.exports = {
+  'dr-lc-01': ['Dry Run: AARRR, pirate metrics (LC-01)', DR + '#dk-lc-01'],
+  'dr-lc-02': ['Dry Run: What Amplitude warns about AARRR (LC-02)', DR + '#dk-lc-02'],
+  'dr-lc-05': ['Dry Run: Net MRR retention (LC-05)', DR + '#dk-lc-05'],
+  'dr-lc-06': ['Dry Run: Gross MRR retention (LC-06)', DR + '#dk-lc-06'],
+  'dr-en-01': ['Dry Run: Activation rate (EN-01)', DR + '#dk-en-01'],
+  'dr-en-03': ['Dry Run: Free-to-paid conversion (EN-03)', DR + '#dk-en-03'],
+  'dr-en-04': ['Dry Run: DAU/MAU (EN-04)', DR + '#dk-en-04'],
+  'dr-en-05': ['Dry Run: Where DAU/MAU misleads (EN-05)', DR + '#dk-en-05'],
+  'dr-ux-01': ['Dry Run: The HEART categories (UX-01)', DR + '#dk-ux-01'],
+  'dr-ux-02': ['Dry Run: Goals, signals, metrics (UX-02)', DR + '#dk-ux-02'],
+  'gc-strategy': ['Going Concern: Strategy deck (five forces, generic strategies, moats, network effects, build or buy)', GC + '#deck-strategy'],
+  'gc-ma': ['Going Concern: Management accounting deck (budgeting and variances)', GC + '#deck-ma'],
+  'rr-gm1': ['Run Rate: Choosing a go-to-market motion (gm1)', RR + '#deck-gm1'],
+  'rr-og1': ['Run Rate: Org design and span of control (og1)', RR + '#deck-og1'],
+  'br-bd-1': ['Blast Radius: What the board needs from you (bd-1)', BR + '#lesson-bd-1'],
+  'br-bd-3': ['Blast Radius: The quarterly board update (bd-3)', BR + '#lesson-bd-3']
+};
 // The app bases, for entries added later: e.g. 'dr-fn-08': ['Dry Run: CAC payback (FN-08)', DR + '#dk-fn-08'].
-Object.defineProperty(module.exports, 'BASES', { value: { DR, GC, IA, RR }, enumerable: false });
+Object.defineProperty(module.exports, 'BASES', { value: { DR, GC, IA, RR, BR }, enumerable: false });

@@ -22,6 +22,12 @@ Product, design and digital leadership study app: the Chief Product Officer, Chi
 - The portfolio allocation sim NSN-1 (`#run-nsn-1`, section `chief-product-officer-portfolio-sim`): fictional Lattice Health, six bets, four quarters, $950,000 a quarter. Data `data/portfolio.json`, engine `math/portfolio.js` (per bet), twin `math/portfolio.py` (quarter by quarter, exact fractions); `math/check.js` compares all 15,625 plans on every build. Score 100 × (value − value of funding nothing) ÷ (best − that). Saved in `pf`.
 - Blind check record: `docs/blind-check-phase1.md`.
 
+## Content (Phase 2, Draft): the Chief Product Officer lane complete
+- Outline: `claude/north-star-phase2-proposal.md` (approved Nov 29).
+- Decks: `content/psv1.js` product vision and strategy; `ppi1.js` portfolio and investment allocation; `prm1.js` roadmaps for executives and the board; `pog1.js` product org design and leveling; `pmb1.js` product metrics for the business; `pcs1.js` the Chief Product Officer in the C-suite. Sections `chief-product-officer-strategy`, `-portfolio`, `-roadmaps`, `-org`, `-metrics`, `-c-suite`.
+- pmb1 teaches choosing and reading the measures; every formula stays in Dry Run (Decision 22), linked through `content/outside.js`.
+- Blind check record: `docs/blind-check-phase2.md`.
+
 ## Build and test
 ```sh
 node build.js        # build/index.html
