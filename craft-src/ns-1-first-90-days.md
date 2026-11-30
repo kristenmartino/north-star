@@ -10,16 +10,16 @@ Lattice Health (fictional) sells clinical workflow software to clinics and healt
 |---|---|
 | Product teams (product manager, designer, engineers) | {{ns1.teams}} |
 | Weeks in the quarter | {{ns1.weeks}} |
-| Share of each team's time on keep-the-lights-on work (support escalations, security patches, on-call), average of the last four quarters | {{ns1.ktloPct|%0}} |
+| Share of each team's time on keep-the-lights-on work (support escalations, security patches, on-call), average of the last four quarters, the same for every team | {{ns1.ktloPct|%0}} |
 
 ### The inherited roadmap for next quarter
 
 | Item | Sponsor | Team-weeks estimated | Evidence offered |
 |---|---|---|---|
-| AI visit notes, general release to all customers | CEO | {{ns1.aWk}} | A pilot at {{ns1.pilotClinics}} clinics. Clinicians liked the demo; nobody has measured use after the first week. The draft board deck shows general release this quarter. |
-| Single sign-on and audit log for health systems | VP of Sales | {{ns1.bWk}} | {{ns1.ssoDeals}} open deals worth {{ns1.ssoArr|$}} of ARR list it as a requirement. Brightwater Health signed last quarter at {{ns1.brightArr|$}} of ARR, and its contract requires single sign-on by June 30. |
+| AI visit notes, general release to all customers | CEO | {{ns1.aWk}} | A pilot at {{ns1.pilotClinics}} clinics. Clinicians liked the demo; nobody has measured use after the first week. The draft board deck shows general release next quarter. |
+| Single sign-on and audit log for health systems | VP of Sales | {{ns1.bWk}} | {{ns1.ssoDeals}} open deals worth {{ns1.ssoArr|$}} of ARR list it as a requirement. Brightwater Health signed last quarter at {{ns1.brightArr|$}} of ARR, and its contract requires single sign-on and the audit log by June 30, which falls inside next quarter. Engineering says Brightwater needs all {{ns1.bWk}} team-weeks; neither half ships alone. |
 | Scheduling reliability and refresh | VP of Customer Success | {{ns1.cWk}} | Exit interviews: customers who left last year cited scheduling errors and slow booking screens. |
-| Eleven small requests from sales and support | Various | {{ns1.oWk}} | {{ns1.oContract}} team-weeks of these are written into customer contracts with dates this quarter. |
+| Eleven small requests from sales and support | Various | {{ns1.oWk}} | {{ns1.oContract}} team-weeks of these are written into customer contracts with dates next quarter. |
 
 The roadmap's cover note, from the previous head of product, reads:
 
@@ -27,7 +27,7 @@ The roadmap's cover note, from the previous head of product, reads:
 
 ### What the company measures today
 
-There is no product analytics tool and no event tracking. The only numbers come from finance and customer success.
+There is no product analytics tool and no event tracking. The only numbers come from finance and customer success. Engineering estimates event tracking for scheduling and AI visit notes at {{ns1.instr}} team-weeks. It is not on the roadmap, so it would come out of the same capacity.
 
 | Last year | Amount |
 |---|---|
@@ -49,7 +49,7 @@ There is no product analytics tool and no event tracking. The only numbers come 
 
 ### What each sponsor told you this week
 
-- CEO: "AI visit notes is the story investors want. I need general release this quarter."
+- CEO: "AI visit notes is the story investors want. I need general release next quarter."
 - VP of Sales: "Single sign-on is losing us health-system deals every month, and Brightwater's date is in a signed contract."
 - VP of Customer Success: "We are bleeding customers over scheduling. Nothing else matters if they leave."
 
@@ -59,7 +59,7 @@ Hand back four stages.
 
 1. Size next quarter's roadmap against the capacity the teams really have, and say what the cover note gets wrong.
 2. Say what the board slide's revenue figures show and hide, and propose the first product measures you will put in place, with a leading measure the teams can move.
-3. Choose among the three priorities: a quarter plan that fits capacity, what you will not do this quarter, and what each sponsor hears.
+3. Choose among the three priorities: a quarter plan that fits capacity, what you will not do next quarter, and what each sponsor hears.
 4. Write the note to the CEO, three sentences or fewer.
 
 Planted: a capacity figure that leaves out keep-the-lights-on work, and a churn rate taken on ending ARR.
@@ -78,7 +78,8 @@ Planted: a capacity figure that leaves out keep-the-lights-on work, and a churn 
 - Churn on starting ARR: {{ns1.churn|$}} ÷ {{ns1.arr0|$}} = {{ns1.churnPct|%0}}. The slide divides by ending ARR, {{ns1.churn|$}} ÷ {{ns1.arr1|$}} = {{ns1.churnWrong|%1}}, which grows smaller as new sales grow.
 - Revenue kept from the starting base: {{ns1.arr0|$}} − {{ns1.churn|$}} − {{ns1.contr|$}} = {{ns1.kept|$}}, which is {{ns1.grr|%0}} of starting ARR. With expansion, {{ns1.kept|$}} + {{ns1.exp|$}} is {{ns1.nrr|%0}} of starting ARR, the slide's net figure.
 - Three health systems gave {{ns1.exp3|$}} of the {{ns1.exp|$}} expansion, {{ns1.exp3Share|%0}}. Without them the net figure would be {{ns1.nrrNo3|%0}}. The net figure rests on three accounts and hides a base losing {{ns1.lost|$}} a year.
-- Scheduling sits behind {{ns1.schedChurn|$}} of the {{ns1.churn|$}} lost, {{ns1.schedShare|%0}}, and behind all {{ns1.atRisk|$}} of at-risk renewals, {{ns1.atRiskShare|%0}} of the {{ns1.renewDue|$}} due.
+- Scheduling is named in exit interviews for {{ns1.schedChurn|$}} of the {{ns1.churn|$}} lost, {{ns1.schedShare|%0}}, and every at-risk renewal, {{ns1.atRisk|$}} or {{ns1.atRiskShare|%0}} of the {{ns1.renewDue|$}} due, has open scheduling complaints. Both are associations from interviews and complaints; they do not prove scheduling caused the losses.
+- The slide says churn "held", which cannot be tested: the packet gives no churn figure for the year before. That is a second flaw in the slide.
 
 ### Quarter plan
 
@@ -93,7 +94,7 @@ Planted: a capacity figure that leaves out keep-the-lights-on work, and a churn 
 
 - {{ns1.cWk}} + {{ns1.bWk}} + {{ns1.aPilot}} + {{ns1.instr}} + {{ns1.oContract}} = {{ns1.plan}}, the {{ns1.avail}} available, with {{ns1.spare}} to spare. A plan this full has no room for surprises; a solver who keeps some slack by trimming the pilot or the refresh scope, and says so, is also right.
 - Deferred: {{ns1.aDefer}} team-weeks of the AI general release and {{ns1.oDefer}} of uncontracted small requests, {{ns1.deferred}} in all.
-- Other plans can be defended if the arithmetic fits {{ns1.avail}} and the reasons use the packet: for example, a smaller scheduling scope that keeps part of the AI release. A plan that funds the AI release in full while dropping scheduling needs a reason that answers the {{ns1.atRisk|$}} at risk.
+- Other plans can be defended if the arithmetic fits {{ns1.avail}} and the reasons use the packet: for example, a smaller scheduling scope that keeps part of the AI release. Funding the AI release in full cannot keep both other large items: {{ns1.aWk}} + {{ns1.bWk}} + {{ns1.oContract}} = {{ns1.aFullSso}} with single sign-on, over the {{ns1.avail}}. The only fit is {{ns1.aWk}} + {{ns1.cWk}} + {{ns1.oContract}} = {{ns1.aFullSched}}, which drops single sign-on, breaks Brightwater's signed contract and leaves no room for event tracking, so a solver who chooses it has to answer for all three.
 
 ## Model answer
 
@@ -105,7 +106,7 @@ Planted: a capacity figure that leaves out keep-the-lights-on work, and a churn 
 
 ### Stage 2
 
-- Correct the churn line to {{ns1.churnPct|%0}} of starting ARR before the board sees it.
+- Correct the churn line to {{ns1.churnPct|%0}} of starting ARR before the board sees it, and drop "held" unless last year's churn is found to compare.
 - Show gross retention, {{ns1.grr|%0}}, beside the {{ns1.nrr|%0}} net figure, and say that three accounts supply {{ns1.exp3Share|%0}} of expansion; without them net would be {{ns1.nrrNo3|%0}}.
 - Revenue figures lag. The board can see churn only after customers have gone.
 
@@ -119,16 +120,16 @@ Planted: a capacity figure that leaves out keep-the-lights-on work, and a churn 
 
 ### Stage 3
 
-- Fund scheduling in full ({{ns1.cWk}} team-weeks): it sits behind {{ns1.schedShare|%0}} of lost ARR and all {{ns1.atRisk|$}} of at-risk renewals.
-- Fund single sign-on in full ({{ns1.bWk}}): Brightwater's June 30 date is contractual and {{ns1.ssoArr|$}} of pipeline needs it. Make it the only new dated commitment this quarter.
+- Fund scheduling in full ({{ns1.cWk}} team-weeks): scheduling is named in {{ns1.schedShare|%0}} of lost ARR, and all {{ns1.atRisk|$}} of at-risk renewals have open scheduling complaints.
+- Fund single sign-on in full ({{ns1.bWk}}): Brightwater's June 30 date is contractual and {{ns1.ssoArr|$}} of pipeline needs it. Make it the only new dated commitment next quarter.
 - AI visit notes: a {{ns1.aPilot}}-team-week measured pilot at the {{ns1.pilotClinics}} clinics with event tracking ({{ns1.instr}}), and a release decision at the end of the quarter on use data. The {{ns1.aDefer}} team-weeks of general release move out.
-- Keep the {{ns1.oContract}} contracted small requests; the rest wait. Tell sales which requests will not ship this quarter.
+- Keep the {{ns1.oContract}} contracted small requests; the rest wait. Tell sales which requests will not ship next quarter.
 - Each sponsor hears the reason in person before the plan circulates: the CEO hears that the AI story is told with real use data at the next board meeting; the VP of Sales gets a single sign-on date the teams can keep; the VP of Customer Success gets scheduling in full and a weekly renewal-risk review.
 - Teams get outcomes: booking errors down at at-risk clinics, single sign-on live for Brightwater by June 30, and a measured pilot result.
 
 ### Stage 4
 
-- "Our teams have {{ns1.avail}} team-weeks next quarter against {{ns1.ask}} requested, so I am funding scheduling and single sign-on in full and running AI visit notes as a measured pilot, with a release decision at quarter end. Scheduling sits behind {{ns1.schedShare|%0}} of the ARR we lost and all {{ns1.atRisk|$}} of renewals at risk, and churn is {{ns1.churnPct|%0}} of starting ARR; the draft slide's {{ns1.churnWrong|%1}} divides by ending ARR, and I am correcting it. I will bring usage data on AI visit notes and scheduling to the next board meeting."
+- "Our teams have {{ns1.avail}} team-weeks next quarter against {{ns1.ask}} requested, so I am funding scheduling and single sign-on in full and running AI visit notes as a measured pilot, with a release decision at quarter end. Customers who left over scheduling account for {{ns1.schedShare|%0}} of the ARR we lost, every one of the {{ns1.atRisk|$}} of renewals at risk has open scheduling complaints, and churn is {{ns1.churnPct|%0}} of starting ARR; the draft slide's {{ns1.churnWrong|%1}} divides by ending ARR, and I am correcting it. I will bring usage data on AI visit notes and scheduling to the next board meeting."
 
 ## Grading notes
 

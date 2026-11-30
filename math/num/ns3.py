@@ -50,4 +50,14 @@ def values():
     s_ben = adopted[0] * per_team_3yr
     s_cost = 3 * (team_cost + tools) + setup + adopted[0] * mig
     out.update(sBen=s_ben, sCost=s_cost, sLoss=s_cost - s_ben)
+    # coverage frozen at year 1: three teams, three years, each year at the first coverage
+    frozen = sum(adopted[0] * (full_h + full_c + full_a) * cov[0] for _ in range(3))
+    out.update(sBen50=frozen, sLoss50=s_cost - frozen)
+    # smallest whole team count whose yearly value at year 1 coverage covers the yearly team and tools cost
+    per_team = (full_h + full_c + full_a) * cov[0]
+    n = 0
+    while n * per_team < team_cost + tools:
+        n += 1
+    assert n * per_team == team_cost + tools  # break-even falls on a whole team here
+    out.update(yrCost=team_cost + tools, be50=n, gateNext=adopted[1] - adopted[0])
     return out

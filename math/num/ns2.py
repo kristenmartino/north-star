@@ -67,4 +67,12 @@ def values():
     out['h2NextShare'] = F(h2n, nb)
     out['h3NextShare'] = F(h3n, nb)
     out['nonCoreNextShare'] = 1 - F(core_n, nb)
+    # Committed spend outside the core leaves out the reserve: everything that is neither core nor reserve.
+    committed = nb - core_n - reserve
+    out['committedNonCore'] = committed * K
+    out['committedNonCoreShare'] = F(committed, nb)
+    # Slide's non-core share truncated to tenths of a percent, by integer division on the exact fraction.
+    dn = out['draftNonCore']
+    out['draftNonCoreDn'] = F((dn.numerator * 1000) // dn.denominator, 1000)
+    out['aiQ'] = F(ai_n * K, 2)
     return out

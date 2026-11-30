@@ -22,6 +22,9 @@ def values():
     v['newTotal'] = v['resNew'] + v['dirNew'] + v['ssNew']
     v['resNewShare'] = F(v['resNew'], v['newTotal'])
     v['ssNewShare'] = F(v['ssNew'], v['newTotal'])
+    v['resNewRate'] = F(v['resNew'] * 1000 // v['resClin'], 1000)     # 125 per 1,000 clinics
+    v['dirNewRate'] = F(v['dirNew'] * 100 // v['dirCust'], 100)
+    assert v['resNewRate'] * v['resClin'] == v['resNew'] and v['dirNewRate'] * v['dirCust'] == v['dirNew']
     # Pilot
     v.update(pilotN=120, pilotSwitched=30, pilotLive=84)
     v['pilotSwitchShare'] = F(v['pilotSwitched'], v['pilotN'])
@@ -80,6 +83,8 @@ def values():
         return sum(q[k] for k in q for t in range(1, 9) if t >= live(plan, k))
 
     v['planGain'] = delivered(ss_first) - delivered(cloud_first)
+    # Gate at the end of quarter 4 in the self-serve-first plan: clinics expected moved, counted quarter by quarter
+    v['gateN'] = sum(v['pace'] for t in range(1, 5) if ss_first['c'] <= t < ss_first['c'] + dur['c'])
     v['sGainQ'] = live(cloud_first, 's') - live(ss_first, 's')
     v['cLoseQ'] = live(ss_first, 'c') - live(cloud_first, 'c')
     v['dLoseQ'] = live(ss_first, 'd') - live(cloud_first, 'd')

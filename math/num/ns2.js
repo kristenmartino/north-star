@@ -42,6 +42,11 @@ module.exports = {
     v.h2Next = v.engNext + v.remNext; v.h3Next = v.aiNext + v.reserve; v.nonCoreNext = v.h2Next + v.h3Next;
     v.coreNextShare = v.coreNext / v.nextBudget; v.h2NextShare = v.h2Next / v.nextBudget; v.h3NextShare = v.h3Next / v.nextBudget;
     v.nonCoreNextShare = v.nonCoreNext / v.nextBudget;
+    // Committed spend only: the reserve left out of the non-core figure (still divided by the whole budget).
+    v.committedNonCore = v.h2Next + v.aiNext; v.committedNonCoreShare = v.committedNonCore / v.nextBudget;
+    // The slide's non-core share rounded down to one decimal, so either rounding is accepted.
+    v.draftNonCoreDn = Math.floor(v.draftNonCore * 1000) / 1000;
+    v.aiQ = v.aiNext / v.aiNewQ;
     return v;
   }
 };

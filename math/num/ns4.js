@@ -10,6 +10,7 @@ module.exports = { compute() {
   const allCust = resClin + dirCust + ssClin, netTotal = resNet + dirRev + ssRev;
   const resCustShare = resClin / allCust, resNetShare = resNet / netTotal, top3Share = top3 / resClin;
   const resBilledPer = resBilled / resClin, resPer = resNet / resClin, ssPer = ssRev / ssClin, dirPer = dirRev / dirCust;
+  const resNewRate = resNew / resClin, dirNewRate = dirNew / dirCust;
   const newTotal = resNew + dirNew + ssNew, resNewShare = resNew / newTotal, ssNewShare = ssNew / newTotal;
   // Self-serve pilot
   const pilotN = ssNew, pilotSwitched = 30, pilotLive = 84;
@@ -34,7 +35,7 @@ module.exports = { compute() {
   const cap = 3, quarters = 8, eosQ = 7;
   const draftQ2 = cLoad + sLoad + gLoad, draftQ3 = cLoad + sLoad + dLoad;
   const draftOverQ2 = draftQ2 - cap, draftOverQ3 = draftQ3 - cap;
-  const pace = resClin / cDur;
+  const pace = resClin / cDur, gateN = pace * 2;   // self-serve-first plan: migration quarters 3 and 4 done by the gate
   // Quarterly run-rate benefits (assumption: a quarter of the annual figure from the quarter it goes live)
   const ssQ = ssRight / 4, cQ = cloudSave / 4, dQ = deskSave / 4, gQ = portalSave / 4;
   // Self-serve first (S Q2-Q3, C Q3-Q6, D Q4) against cloud first (C Q2-Q5, D Q3, S Q4-Q5): live quarters gained or lost
@@ -47,5 +48,5 @@ module.exports = { compute() {
     switched, incr, switchedNetBefore, refFeeAmt, switchedAdd, ssIncrRev, ssSwitchAdd, ssRight, ssOver, rightTotal,
     pCost, cCost, cMigFee, sCost, gCost, dCost, cMigFees, oneTime, draftMonths, rightMonths,
     pDur, cDur, sDur, gDur, dDur, pLoad, cLoad, sLoad, gLoad, dLoad, cap, quarters, eosQ,
-    draftQ2, draftQ3, draftOverQ2, draftOverQ3, pace, ssQ, cQ, dQ, gQ, sGainQ, cLoseQ, dLoseQ, planGain };
+    draftQ2, draftQ3, draftOverQ2, draftOverQ3, pace, gateN, resNewRate, dirNewRate, ssQ, cQ, dQ, gQ, sGainQ, cLoseQ, dLoseQ, planGain };
 } };

@@ -46,5 +46,12 @@ module.exports = { compute() {
   v.sBen = v.ad1 * ptSum;
   v.sCost = v.team3 + v.tools3 + v.setup + v.ad1 * v.migCost;
   v.sLoss = v.sCost - v.sBen;
+  // Second stall reading: coverage also stays at the year 1 level.
+  v.sBen50 = v.ad1 * v.pt1 * 3;
+  v.sLoss50 = v.sCost - v.sBen50;
+  // Break-even team count in a steady year at year 1 coverage: yearly team and tools cost over one team's value.
+  v.yrCost = v.teamCost + v.tools;
+  v.be50 = v.yrCost / v.pt1;
+  v.gateNext = v.ad2 - v.ad1;
   return v;
 } };

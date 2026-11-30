@@ -34,8 +34,9 @@ The board approved this bet at the start of the year with a written kill criteri
 
 ### Next year
 
-- The CFO has set next year's product budget at {{ns2.nextBudget|$m}}, up {{ns2.nextAdd|$m}}.
+- The CFO has set next year's product budget at {{ns2.nextBudget|$m}}, up {{ns2.nextAdd|$m}}. It includes the platform team, which stays at {{ns2.platform|$m}} and is allocated to the lines in the same shares as this year.
 - The CEO has told the board that Lattice Health will have a second large revenue line within three years, and wants at least {{ns2.target|%0}} of product spend outside the core.
+- The CFO's counting rule for that test: spend counts by the horizon of the line it funds, fully loaded with the line's platform share, as a share of the whole budget. The platform team is not a horizon of its own. Money held in a reserve for new bets is not yet committed to any line, so report the share both with and without it.
 
 ### Draft board slide from product operations
 
@@ -75,6 +76,7 @@ Planted: the platform team counted twice in the slide's total, and a horizon-thr
 | Patient Engagement | {{ns2.engAdd|$m}} | {{ns2.engGr|%1}} | {{ns2.engLd|$m}} | {{ns2.engPer|2}} |
 | Remote Monitoring | {{ns2.remAdd|$m}} | {{ns2.remGr|%1}} | {{ns2.remLd|$m}} | {{ns2.remPer|2}} |
 
+- ARR added is net: new and expansion ARR in the line minus churn and contraction.
 - ARR added across the lines: {{ns2.careAdd|$m}} + {{ns2.billAdd|$m}} + {{ns2.engAdd|$m}} + {{ns2.remAdd|$m}} = {{ns2.addTotal|$m}}.
 - Patient Engagement returns close to Care Coordination per dollar and grows far faster. Remote Monitoring returns least per dollar; it is young, so one year of ARR is a weak test, and it needs its own measures. Billing and Claims returns least of the core lines.
 - ARR added in one year understates a line whose customers renew for years. It is a fair first comparison across lines in the same company, and the board deck should say that is all it is.
@@ -114,7 +116,9 @@ Planted: the platform team counted twice in the slide's total, and a horizon-thr
 | Reserve for new bets | none | {{ns2.reserve|$m}} | new |
 | Total | {{ns2.total|$m}} | {{ns2.nextBudget|$m}} | up {{ns2.nextAdd|$m}} |
 
-- Core {{ns2.coreNextShare|%1}}, horizon two {{ns2.h2NextShare|%1}}, horizon three and reserve {{ns2.h3NextShare|%1}}. Outside the core: {{ns2.nonCoreNext|$m}}, {{ns2.nonCoreNextShare|%1}}, above the {{ns2.target|%0}} target. Core can take at most {{ns2.coreMax|$m}} and still meet it.
+- Line figures are fully loaded, with the platform team allocated as this year, so the table adds to the whole {{ns2.nextBudget|$m}} and the platform team appears in no row of its own.
+- Core {{ns2.coreNextShare|%1}}, horizon two {{ns2.h2NextShare|%1}}, horizon three and reserve {{ns2.h3NextShare|%1}}.
+- Counting the reserve as outside the core: {{ns2.nonCoreNext|$m}}, {{ns2.nonCoreNextShare|%1}}, above the {{ns2.target|%0}} target. Committed spend only, leaving out the reserve: {{ns2.committedNonCore|$m}}, {{ns2.committedNonCoreShare|%1}}, below it until the reserve is released to a bet outside the core. The board deck shows both. With the reserve counted outside the core, core can take at most {{ns2.coreMax|$m}} and still meet the target; on committed spend, core and the reserve together can take at most that much.
 - Other allocations pass if they add to {{ns2.nextBudget|$m}}, meet the target or explain the miss, and give the reasons below.
 
 ### Stage 3
@@ -126,16 +130,17 @@ Planted: the platform team counted twice in the slide's total, and a horizon-thr
 
 ### Gate decision
 
-- AI Prior Authorization missed its kill criterion. Recycle it at {{ns2.aiNext|$m}} for {{ns2.aiNewQ}} quarters, with a new criterion: {{ns2.aiNewCrit}} paid sites by the end of the second quarter. If it misses, it stops. Stopping it now is also a sound answer if the solver says why.
+- AI Prior Authorization missed its kill criterion. Recycle it at {{ns2.aiNext|$m}}, which covers the first {{ns2.aiNewQ}} quarters only (about {{ns2.aiQ|$}} a quarter, a smaller team than this year's), with a new criterion: {{ns2.aiNewCrit}} paid sites by the end of the second quarter. If it passes, its second half is funded from the reserve under a new criterion. If it misses, it stops, and the second half of the year has no money set aside for it to return.
+- The bar of {{ns2.aiNewCrit}} paid sites is a judgment call: with {{ns2.aiPaid}} paid today, it asks the team to double paid sites in {{ns2.aiNewQ}} quarters. The level should be agreed with the team when the money is approved. Stopping it now is also a sound answer if the solver says why.
 - The {{ns2.aiSunk|$m}} spent this year does not enter the decision. The team's report that pilots love the product is a reason to ask why so few have paid, and the recycled budget should go on finding that out.
 
 ### Stage 4
 
-- "Product spent {{ns2.total|$m}} this year with {{ns2.nonCore|%1}} outside the core; the draft slide showed {{ns2.draftTotal|$m}} because it counted the platform team twice, and it showed AI Prior Authorization as green although it has {{ns2.aiPaid}} paid site against the {{ns2.aiCrit}} the board required. For next year's {{ns2.nextBudget|$m}} I propose holding the core flat, adding {{ns2.engUp|$m}} to Patient Engagement, recycling AI Prior Authorization at {{ns2.aiNext|$m}} with a new two-quarter criterion and holding a {{ns2.reserve|$m}} reserve, which puts {{ns2.nonCoreNextShare|%1}} outside the core. I would like ten minutes with you before the deck goes out to agree the AI Prior Authorization message."
+- "Product spent {{ns2.total|$m}} this year with {{ns2.nonCore|%1}} outside the core; the draft slide showed {{ns2.draftTotal|$m}} because it counted the platform team twice, and it showed AI Prior Authorization as green although it has {{ns2.aiPaid}} paid site against the {{ns2.aiCrit}} the board required. For next year's {{ns2.nextBudget|$m}} I propose holding the core flat, adding {{ns2.engUp|$m}} to Patient Engagement, recycling AI Prior Authorization at {{ns2.aiNext|$m}} for two quarters against a new criterion and holding a {{ns2.reserve|$m}} reserve, which puts {{ns2.nonCoreNextShare|%1}} outside the core with the reserve and {{ns2.committedNonCoreShare|%1}} on committed spend. I would like ten minutes with you before the deck goes out to agree the AI Prior Authorization message."
 
 ## Grading notes
 
 - A strong hand-back builds the total from direct spend and the platform team before it reads the slide, so the double count shows up as a difference.
 - It reads the horizon-three bet against the criterion the board approved, and it names the running total as the reason the slide looks good.
-- Its allocation adds up, meets the CEO's target or explains the miss, and leaves money already spent out of the decision.
+- Its allocation adds up, meets the CEO's target or explains the miss with the reserve's treatment stated, and leaves money already spent out of the decision.
 - The CEO note corrects both errors, gives the proposal in numbers, and fits in three sentences.

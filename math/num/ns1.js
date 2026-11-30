@@ -14,6 +14,7 @@ module.exports = { compute() {
   const fromAsk = cWk + bWk + aPilot + oContract;
   const deferred = ask - fromAsk, aDefer = aWk - aPilot, oDefer = oWk - oContract;
   const spare = avail - plan;
+  const aFullSso = aWk + bWk + oContract, aFullSched = aWk + cWk + oContract;
   // Finance's revenue figures for last year
   const arr0 = 24000000, churn = 3360000, contr = 480000, exp = 5040000, newArr = 4800000;
   const arr1 = arr0 - churn - contr + exp + newArr;
@@ -26,7 +27,7 @@ module.exports = { compute() {
   const renewDue = 6000000, atRisk = 1800000, atRiskShare = atRisk / renewDue;
   const ssoDeals = 4, ssoArr = 2400000, brightArr = 600000, pilotClinics = 6, customers = 210;
   return { teams, weeks, ktloPct, cap, ktlo, avail, draftCap, aWk, bWk, cWk, oWk, oContract, ask, draftOver, over,
-    aPilot, instr, plan, fromAsk, deferred, aDefer, oDefer, spare,
+    aPilot, instr, plan, fromAsk, deferred, aDefer, oDefer, spare, aFullSso, aFullSched,
     arr0, churn, contr, exp, newArr, arr1, churnPct, churnWrong, kept, grr, nrr, exp3, exp3Share, nrrNo3, lost,
     schedChurn, schedShare, renewDue, atRisk, atRiskShare, ssoDeals, ssoArr, brightArr, pilotClinics, customers };
 } };

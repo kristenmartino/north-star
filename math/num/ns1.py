@@ -26,6 +26,9 @@ def values():
     v['fromAsk'] = v['ask'] - v['deferred']
     v['plan'] = v['fromAsk'] + v['instr']
     v['spare'] = v['avail'] - v['plan']
+    # AI release in full: take the request, remove the other large item and the uncontracted small requests
+    v['aFullSso'] = v['ask'] - v['cWk'] - v['oDefer']
+    v['aFullSched'] = v['ask'] - v['bWk'] - v['oDefer']
     # Revenue: walk ending ARR from the parts
     v['lost'] = v['churn'] + v['contr']
     v['kept'] = v['arr0'] - v['lost']

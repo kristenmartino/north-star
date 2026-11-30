@@ -18,15 +18,15 @@ Blended cost of a design or engineering hour: {{ns3.rate|$}}. The {{ns3.uiHours}
 
 ### What the pilot showed
 
-One team used a starter component library for a quarter. On screens the library covered, it spent {{ns3.reuse|%0}} fewer UI hours, and consistency and accessibility defects on those screens fell to nearly zero. The design manager assumes the same on every covered screen.
+One team used a starter component library for a quarter. On screens the library covered, it spent {{ns3.reuse|%0}} fewer UI hours, and consistency and accessibility defects on those screens fell to nearly zero. The design manager assumes the same on every covered screen and counts those defects as zero, which is an assumption.
 
 ### The plan
 
-| Year | Share of screens the system covers | Teams on the system (average for the year) |
-|---|---|---|
-| 1 | {{ns3.cov1|%0}} | {{ns3.ad1}} |
-| 2 | {{ns3.cov2|%0}} | {{ns3.ad2}} |
-| 3 | {{ns3.cov3|%0}} | {{ns3.ad3}} |
+| Year | Share of screens the system covers | Teams on the system all year | Teams that join at the start of the year |
+|---|---|---|---|
+| 1 | {{ns3.cov1|%0}} | {{ns3.ad1}} | {{ns3.new1}} |
+| 2 | {{ns3.cov2|%0}} | {{ns3.ad2}} | {{ns3.new2}} |
+| 3 | {{ns3.cov3|%0}} | {{ns3.ad3}} | {{ns3.new3}} |
 
 ### Costs
 
@@ -66,19 +66,21 @@ Planted: the draft puts all {{ns3.teams}} teams on the system from year 1, and i
 - Benefits: {{ns3.ad1}} × {{ns3.pt1|$}} = {{ns3.b1|$}}; {{ns3.ad2}} × {{ns3.pt2|$}} = {{ns3.b2|$}}; {{ns3.ad3}} × {{ns3.pt3|$}} = {{ns3.b3|$}}. Three years: {{ns3.bTot|$}}.
 - Costs: year 1 {{ns3.teamCost|$}} + {{ns3.tools|$}} + {{ns3.setup|$}} + {{ns3.new1}} migrations {{ns3.mig1|$}} = {{ns3.c1|$}}; year 2 {{ns3.teamCost|$}} + {{ns3.tools|$}} + {{ns3.new2}} migrations {{ns3.mig2|$}} = {{ns3.c2|$}}; year 3 {{ns3.teamCost|$}} + {{ns3.tools|$}} + {{ns3.new3}} migrations {{ns3.mig3|$}} = {{ns3.c3|$}}. Three years: {{ns3.cTot|$}}.
 - Net by year: a loss of {{ns3.loss1|$}}, then {{ns3.n2|$}} and {{ns3.n3|$}}. Cumulative: {{ns3.cum2|$}} at the end of year 2 and {{ns3.net|$}} at the end of year 3.
-- These are estimates in the sense dms1-3 teaches: they rest on one pilot's {{ns3.reuse|%0}} reuse figure and should be reported with that source.
+- These are estimates in the sense dms1-3 teaches: they rest on one pilot's {{ns3.reuse|%0}} reuse figure, and on counting covered-screen defects as zero when the pilot saw nearly zero. Report them with those sources.
 
 ### The draft
 
 - All teams from year 1: {{ns3.teams}} × ({{ns3.pt1|$}} + {{ns3.pt2|$}} + {{ns3.pt3|$}}) = {{ns3.teams}} × {{ns3.ptSum|$}} = {{ns3.dAdopt|$}}, against {{ns3.bTot|$}} on the plan's adoption. Overstated by {{ns3.overAdopt|$}}.
 - The capacity line is the same hours again: {{ns3.teams}} × ({{ns3.hv1|$}} + {{ns3.hv2|$}} + {{ns3.hv3|$}}) = {{ns3.dCap|$}}. Hours saved can be spent on roadmap work or taken as savings, once. Remove it.
 - Corrected benefits are {{ns3.bTot|$}}; the draft overstates them by {{ns3.overTotal|$}} in total. Net {{ns3.net|$}}; benefits are {{ns3.ratio|x1}} the cost, against the draft's {{ns3.dRatio|x1}}.
-- The McKinsey figure is percentage points of revenue growth for the top quartile of its index, a correlation, from a firm that sells design services (dio1-5). Drop it or state those limits; the case should rest on Lattice's own pilot.
+- The McKinsey line is a correlation reported by a firm that sells design services (dio1-5). Ask for the study and check what it measured before quoting it, or drop it; the case should rest on Lattice's own pilot. (dio1-5 notes the study reports percentage points of growth for its top quartile, a narrower claim than the draft's wording.)
 
 ### Adoption stalls
 
-- If adoption stays at {{ns3.ad1}} teams: benefits {{ns3.ad1}} × {{ns3.ptSum|$}} = {{ns3.sBen|$}}. Costs {{ns3.team3|$}} + {{ns3.tools3|$}} + {{ns3.setup|$}} + {{ns3.ad1}} migrations at {{ns3.migCost|$}} = {{ns3.sCost|$}}. A loss of {{ns3.sLoss|$}}.
-- Adoption decides whether the system pays for itself, so the plan has to fund adoption work and check it before year 2.
+- If adoption stays at {{ns3.ad1}} teams and coverage still rises to {{ns3.cov2|%0}} and {{ns3.cov3|%0}} as planned: benefits {{ns3.ad1}} × {{ns3.ptSum|$}} = {{ns3.sBen|$}}. Costs {{ns3.team3|$}} + {{ns3.tools3|$}} + {{ns3.setup|$}} + {{ns3.ad1}} migrations at {{ns3.migCost|$}} = {{ns3.sCost|$}}. A loss of {{ns3.sLoss|$}}.
+- If coverage also stays at {{ns3.cov1|%0}}: benefits {{ns3.ad1}} × {{ns3.pt1|$}} × 3 years = {{ns3.sBen50|$}} against the same {{ns3.sCost|$}}. A loss of {{ns3.sLoss50|$}}. Either reading is fair if the solver names the coverage assumption.
+- Break-even at {{ns3.cov1|%0}} coverage: the yearly team and tools cost of {{ns3.yrCost|$}} needs {{ns3.yrCost|$}} ÷ {{ns3.pt1|$}} = {{ns3.be50}} teams on the system. The plan's year 1 position, {{ns3.ad1}} teams at {{ns3.cov1|%0}}, is the stall case, so a gate set there would pass a stalled program.
+- The year 2 gate therefore asks for more than the year 1 position: {{ns3.ad1}} teams on the system and {{ns3.cov1|%0}} coverage, plus signed commitments with migration dates from the next {{ns3.gateNext}} teams (the year 2 plan of {{ns3.ad2}}). A floor of {{ns3.be50}} teams on the system by month 12 is an acceptable alternative.
 
 ## Model answer
 
@@ -94,19 +96,19 @@ Planted: the draft puts all {{ns3.teams}} teams on the system from year 1, and i
 - The draft assumes all {{ns3.teams}} teams adopt in year 1, which adds {{ns3.overAdopt|$}} the plan does not support.
 - It counts the hours saved twice: the {{ns3.dCap|$}} capacity line is the same hours as the savings line.
 - The draft net of {{ns3.dNet|$}} corrects to {{ns3.net|$}}, and benefits are {{ns3.ratio|x1}} the cost.
-- Remove the McKinsey line or state that it is a correlation in percentage points from a firm that sells design work. Our own pilot is the stronger evidence.
+- Remove the McKinsey line, or ask for the study and quote it as McKinsey states it: it is a correlation from a firm that sells design work. Our own pilot is the stronger evidence.
 
 ### Stage 3
 
 - Fund the system as a product: a yearly budget line, a named design system product owner, and a roadmap reviewed with the Chief Product Officer and the CTO each quarter.
 - Staff a central team of {{ns3.teamN}} that owns architecture, tooling, documentation and core components. Product teams contribute patterns through a one-off or reusable triage, with champions in each team.
-- Fund adoption: migration time for each joining team, office hours and documentation, since a stall at {{ns3.ad1}} teams turns the case into a loss of {{ns3.sLoss|$}}.
-- Gate year 2: release year 2 money when {{ns3.ad1}} teams are on the system and coverage has reached {{ns3.cov1|%0}}, measured in the design tool's library analytics (teams using components, inserts and detachments), with UI hours per release as the business measure.
+- Fund adoption: migration time for each joining team, office hours and documentation, since a stall at {{ns3.ad1}} teams turns the case into a loss of {{ns3.sLoss|$}} if coverage keeps rising, or {{ns3.sLoss50|$}} if it stays at {{ns3.cov1|%0}}.
+- Gate year 2: break-even at {{ns3.cov1|%0}} coverage is {{ns3.be50}} teams, so the plan's year 1 position alone would pass a stalled program. Release year 2 money when {{ns3.ad1}} teams are on the system at {{ns3.cov1|%0}} coverage and the next {{ns3.gateNext}} teams have signed commitments with migration dates. Track adoption in the design tool's library analytics (teams using components, inserts and detachments), with UI hours per release as the business measure.
 - Build WCAG 2.2 AA conformance into the components and test it in the release process, so hospital buyers' accessibility reviews find fewer defects on covered screens.
 
 ### Stage 4
 
-- "Corrected for adoption and a double count in the draft, the design system returns a net {{ns3.net|$}} over three years on {{ns3.cTot|$}} of cost, with a loss of {{ns3.loss1|$}} in year 1 and payback in year 2. The case depends on adoption: if only {{ns3.ad1}} teams join, it loses {{ns3.sLoss|$}}, so I propose a review at month 12 on adoption and coverage before year 2 money is released. I am asking for year 1 funding of {{ns3.c1|$}}."
+- "Corrected for adoption and a double count in the draft, the design system returns a net {{ns3.net|$}} over three years on {{ns3.cTot|$}} of cost, with a loss of {{ns3.loss1|$}} in year 1 and payback in year 2. The case depends on adoption: if only {{ns3.ad1}} teams join, it loses {{ns3.sLoss|$}} or more, so year 2 money is released at month 12 only if the next {{ns3.gateNext}} teams have committed migration dates. I am asking for year 1 funding of {{ns3.c1|$}}."
 
 ## Grading notes
 
