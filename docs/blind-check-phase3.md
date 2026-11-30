@@ -25,12 +25,11 @@ Checkers: three Claude Sonnet agents, no web access.
 - It found that the numbers depend on reading choices the briefing did not state. The briefing now says: the team's work lands first in a half, then adoption, then the half is valued at its end; each person works only on the half's focus; a half with nobody has no focus; coverage with nobody drops by 15% of its level; everything starts at zero; the tail holds the final state with no change.
 - Debrief claims tightened: lesson 3 says "at this model's adoption rate"; lesson 4 is about that plan; lesson 5 says part of the accessibility gain comes from the tail; lesson 6 now says both orders end in the same place and the gap is the third half-year (5.4 teams against 1.0), asserted by the build. Lesson 1 adds the count of plans that lose money (23,634 with the engine's multiplicative decay; the checker's subtractive reading gave 23,171).
 
-## Not changed, and Untested
-These rest on pages the drafting helpers opened; re-opening them needs web permission, which went unanswered on Nov 29:
-- ADA Title II compliance dates (April 26, 2027 and 2028) from the 2026 interim final rule, as shown on ADA.gov.
-- Nielsen Norman Group's research-scale target (ten times the volume for about nine times the cost or less).
-- The European Accessibility Act's June 28, 2025 date, Read on Ireland's regulator; the European Commission page opened did not show it.
-- Whether Nielsen and Budiu's success-rate article makes the ordinal argument (now tagged Inferred either way).
+## Source checks after merge (Nov 29, about 20:45 ET, once web permission was answered)
+- ADA.gov's web rule page: compliance April 26, 2027 (50,000 or more people) and April 26, 2028 (smaller governments and special districts), set by an interim final rule published April 20, 2026. Read; unchanged.
+- NN/g ResearchOps 101: ten times the research for nine times the cost, and a goal of eight times or lower. Read; unchanged.
+- NN/g success rate article: it does say the levels form an ordinal scale and must not be averaged, and suggests word labels. The claim is Read again, and DMS1-03 and the card say so.
+- The European Commission's EAA page still shows no application date. axg1-2 adds a Relayed line from law firm briefings (June 28, 2025 across the EU; transition to June 28, 2030 for some services) and Ireland's regulator's microenterprise guidelines (services by microenterprises are out of scope), both seen through search snippets.
 
 Bare colliding acronyms: none. "Not X but Y", "X rather than Y", "instead of": none.
 
