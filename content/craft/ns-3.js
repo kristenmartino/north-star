@@ -1,0 +1,16 @@
+// NS-3 Craft packet (study-kit loadCraft), Phase 4b, outline approved by Kristen Nov 29, 2026. Checklist numbers come from
+// math/num/ns3.js through {{ns3.key|fmt}}. Lattice Health and its people are fictional. Draft until Kristen reviews.
+'use strict';
+const FACTS = 'Every figure used traces to the packet or is labelled an assumption';
+module.exports = { id: 'NS-3', file: 'ns-3-design-system-case.md', status: 'Draft', lane: 'chief-design-officer', section: 'cases', levels: ['director', 'vp', 'c-level'],
+  kind: 'Business case', title: 'The business case for a design system', role: 'Chief Design Officer',
+  stages: [
+    { id: 'NS-3.1', level: 'director', title: 'Size the benefit', parts: [1], model: ['Stage 1', 'Benefit by year'], lessons: ['dms1-3', 'dsy1-2'],
+      checklist: ['Values one adopted team at {{ns3.pt1|$}}, {{ns3.pt2|$}} and {{ns3.pt3|$}} a year as coverage rises', 'Multiplies by the teams on the system each year ({{ns3.ad1}}, {{ns3.ad2}}, {{ns3.ad3}}) for benefits of {{ns3.bTot|$}} over three years', 'Counts costs of {{ns3.cTot|$}}, including migration of {{ns3.migTot|$}} and the yearly team and tools', 'Net {{ns3.net|$}} over three years, with a loss of {{ns3.loss1|$}} in year 1', 'Says the cumulative net turns positive in year 2', 'Labels the benefits as estimates resting on the pilot\'s reuse figure', FACTS] },
+    { id: 'NS-3.2', level: 'vp', title: 'Read the draft case', parts: [2], model: ['Stage 2', 'The draft'], lessons: ['dio1-5', 'dms1-4'],
+      checklist: ['Finds the draft counts all {{ns3.teams}} teams from year 1, overstating benefits by {{ns3.overAdopt|$}}', 'Finds the delivery hours counted a second time as engineering capacity freed, {{ns3.dCap|$}}', 'Corrects benefits from {{ns3.dBen|$}} to {{ns3.bTot|$}} and net from {{ns3.dNet|$}} to {{ns3.net|$}}', 'Corrects the ratio of benefits to cost from {{ns3.dRatio|x1}} to {{ns3.ratio|x1}}', 'Drops or qualifies the McKinsey figure: percentage points of growth, a correlation, and a study by a firm that sells design services', FACTS] },
+    { id: 'NS-3.3', level: 'vp', title: 'Funding, staffing and the gate', parts: [3], model: ['Stage 3', 'Adoption stalls'], lessons: ['dsy1-3', 'dsy1-4', 'dcs1-2'],
+      checklist: ['Shows that if adoption stalls at {{ns3.ad1}} teams the system loses {{ns3.sLoss|$}} over three years, so adoption drives the case', 'Asks for a yearly budget line with a named owner and a roadmap', 'Staffs a central team of {{ns3.teamN}} that owns core components, with contribution from product teams', 'Sets a year 1 review on {{ns3.ad1}} teams adopted and {{ns3.cov1|%0}} coverage before year 2 money is released', 'Measures adoption by teams using components and detachments, and one business measure', 'Puts accessibility conformance into the components so the hospital buyers\' requests are met once', FACTS] },
+    { id: 'NS-3.4', level: 'c-level', title: 'Note to the CFO', parts: [4], model: ['Stage 4'], lessons: ['dcs1-4'],
+      checklist: ['Gives the corrected net of {{ns3.net|$}} and the year 1 loss', 'Says the draft overstated the case and why', 'Names adoption as the condition and the year 1 review', 'Makes one ask', 'Fits in three sentences', FACTS] }
+  ] };

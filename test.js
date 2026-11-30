@@ -113,6 +113,8 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     await page.keyboard.press('Escape');
     await page.goto(URL + '#craft'); await page.waitForTimeout(150); await fit(page, tag + ' craft list');
     await page.goto(URL + '#sims'); await page.waitForTimeout(150); await fit(page, tag + ' sims list');
+    for (const p of BANK.craft) { await page.goto(URL + '#packet-' + p.id.toLowerCase()); await page.waitForTimeout(150); await fit(page, tag + ' packet ' + p.id); }
+    for (const r of BANK.roleplays) { await page.goto(URL + '#rp-' + r.id.toLowerCase()); await page.waitForTimeout(150); await fit(page, tag + ' role-play ' + r.id); }
     for (const d of BANK.decks) {
       await go(page, '#deck-' + d.id, '.itemrow'); await fit(page, tag + ' deck ' + d.id);
       await go(page, '#cards-' + d.id, '.flash'); await act(page, 'card-flip'); await fit(page, tag + ' cards ' + d.id);
@@ -157,7 +159,7 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     ok(!/\b(CDO|CRO|CPO|CCO)\b/.test(text.replace(/\((CDO|CRO|CPO|CCO)\)/g, '')), 'no bare colliding acronyms on the home screen');
     await act(page, 'lane', 'chief-digital-officer'); await page.waitForSelector('.secrow');
     ok(/#lane-chief-digital-officer$/.test(page.url()), 'opening the Chief Digital Officer lane sets its route');
-    ok((await page.locator('.secrow[id]').evaluateAll(r => r.map(x => x.id))).join() === 'chief-digital-officer-chair,chief-digital-officer-transformation,chief-digital-officer-transformation-sim,chief-digital-officer-channels,chief-digital-officer-platforms,chief-digital-officer-operating-model,chief-digital-officer-measuring', 'Chief Digital Officer sections in order (Phase 4a)');
+    ok((await page.locator('.secrow[id]').evaluateAll(r => r.map(x => x.id))).join() === 'chief-digital-officer-chair,chief-digital-officer-transformation,chief-digital-officer-transformation-sim,chief-digital-officer-channels,chief-digital-officer-platforms,chief-digital-officer-operating-model,chief-digital-officer-measuring,chief-digital-officer-cases,chief-digital-officer-role-plays', 'Chief Digital Officer sections in order (Phase 4b)');
     ok(await page.locator('a.itemrow[href="#run-nsn-3"]').count() === 1, 'the digital lane lists the transformation sim');
     for (const d of BANK.decks) ok(await page.locator('a.itemrow[href="#deck-' + d.id + '"]').count() === (d.lane === 'chief-digital-officer' ? 1 : 0), 'the digital lane lists the decks of its own lane (' + d.id + ')');
     ok(!BARE(await page.locator('main').textContent()), 'no bare colliding acronyms on the digital lane');
@@ -167,7 +169,7 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     ok(await page.locator('.planrow').count() === BANK.planned['chief-product-officer'].length, 'planned topics listed (' + BANK.planned['chief-product-officer'].length + ')');
     const secIds = l => (BANK.sections[l] || []).map(x => l + '-' + x.id).join();
     ok((await page.locator('.secrow[id]').evaluateAll(r => r.map(x => x.id))).join() === secIds('chief-product-officer'), 'Chief Product Officer sections and ids: ' + secIds('chief-product-officer'));
-    ok(BANK.decks.length === 0 || secIds('chief-product-officer') === 'chief-product-officer-operating-model,chief-product-officer-portfolio-sim,chief-product-officer-strategy,chief-product-officer-portfolio,chief-product-officer-roadmaps,chief-product-officer-org,chief-product-officer-metrics,chief-product-officer-c-suite', 'Chief Product Officer sections in order (Phase 2 complete)');
+    ok(BANK.decks.length === 0 || secIds('chief-product-officer') === 'chief-product-officer-operating-model,chief-product-officer-portfolio-sim,chief-product-officer-strategy,chief-product-officer-portfolio,chief-product-officer-roadmaps,chief-product-officer-org,chief-product-officer-metrics,chief-product-officer-c-suite,chief-product-officer-cases,chief-product-officer-role-plays', 'Chief Product Officer sections in order (Phase 4b)');
     ok(await page.locator('a.itemrow[href="#run-nsn-1"]').count() === 1, 'the lane lists the portfolio sim');
     ok(await page.locator('.planrow .soon').evaluateAll(r => r.every(x => !/Phase 1$/.test(x.textContent))), 'no Phase 1 row left in Planned');
     for (const d of BANK.decks) ok(await page.locator('a.itemrow[href="#deck-' + d.id + '"]').count() === (d.lane === 'chief-product-officer' ? 1 : 0), 'the lane lists the decks of its own lane (' + d.id + ')');
@@ -184,7 +186,7 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     await page.reload(); await page.waitForSelector('.secrow');
     ok(await pressed() === 'director:false,vp:false,c-level:true', 'level filter survives a reload');
     await act(page, 'level', 'director'); await act(page, 'level', 'vp');
-    ok(/#lane-chief-product-officer$/.test(page.url()) && await page.locator('.secrow[id]').count() === 8, 'lane route survives a reload');
+    ok(/#lane-chief-product-officer$/.test(page.url()) && await page.locator('.secrow[id]').count() === 10, 'lane route survives a reload');
     // in-page confirm: focus on Cancel; Cancel, Escape and an outside click cancel; OK runs the action
     const res = [];
     await page.exposeFunction('__cfmDone', v => res.push(v));
@@ -202,13 +204,22 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     await act(page, 'home'); await page.waitForSelector('.lanebtn');
     ok(/last visited/.test(await page.locator('.lanebtn[data-id="chief-product-officer"]').textContent()), 'home marks the last lane');
     ok(/Saved on this device/.test(await page.locator('#prefs-saved').textContent()), 'save line without Claude');
-    ok(BANK.craft.length === 0 && BANK.runs.length === 0 && BANK.roleplays.length === 0, 'Phase 1: no Craft packets or role-plays yet');
+    ok(BANK.craft.map(p => p.id).join() === 'NS-1,NS-2,NS-3,NS-4' && BANK.roleplays.map(r => r.id).join() === 'NSL-1,NSL-2,NSL-3,NSL-4' && BANK.runs.length === 0, 'Phase 4b: packets NS-1..4 and role-plays NSL-1..4');
+    const where = { 'chief-product-officer': [['NS-1', 'NS-2'], ['NSL-1', 'NSL-2']], 'chief-design-officer': [['NS-3'], ['NSL-3']], 'chief-digital-officer': [['NS-4'], ['NSL-4']] };
+    for (const ln in where) {
+      await go(page, '#lane-' + ln, '.secrow');
+      const rows = async sec => (await page.locator('#' + ln + '-' + sec + ' a.itemrow').evaluateAll(a => a.map(x => x.getAttribute('href')))).join();
+      ok(await rows('cases') === where[ln][0].map(id => '#packet-' + id.toLowerCase()).join(), ln + ' lists its Craft packets ' + await rows('cases'));
+      ok(await rows('role-plays') === where[ln][1].map(id => '#rp-' + id.toLowerCase()).join(), ln + ' lists its role-plays ' + await rows('role-plays'));
+    }
+    for (const p of BANK.craft) { await page.goto(URL + '#packet-' + p.id.toLowerCase()); await page.waitForTimeout(250); ok((await page.locator('main').textContent()).indexOf(p.title) !== -1 && !BARE(await page.locator('main').textContent()), 'packet route opens ' + p.id + ', no bare acronym'); }
+    for (const r of BANK.roleplays) { await page.goto(URL + '#rp-' + r.id.toLowerCase()); await page.waitForTimeout(250); ok((await page.locator('main').textContent()).indexOf(r.title) !== -1 && !BARE(await page.locator('main').textContent()), 'role-play route opens ' + r.id + ', no bare acronym'); }
     await go(page, '#lane-chief-design-officer', '.secrow');
-    ok(await page.locator('.planrow').count() === BANK.planned['chief-design-officer'].length && BANK.planned['chief-design-officer'].length === 1, 'design lane: only its Craft packet and role-play left in Planned (Phase 4b)');
+    ok(await page.locator('.planrow').count() === BANK.planned['chief-design-officer'].length && BANK.planned['chief-design-officer'].length === 0, 'design lane: nothing left in Planned (Phase 4b built)');
     ok(await page.locator('a.itemrow[href="#run-nsn-2"]').count() === 1, 'the design lane lists the design system sim');
     for (const d of BANK.decks) ok(await page.locator('a.itemrow[href="#deck-' + d.id + '"]').count() === (d.lane === 'chief-design-officer' ? 1 : 0), 'the design lane lists the decks of its own lane (' + d.id + ')');
     ok((await page.locator('.secrow[id]').evaluateAll(r => r.map(x => x.id))).join() === secIds('chief-design-officer'), 'Chief Design Officer sections and ids: ' + (secIds('chief-design-officer') || 'none until the decks are switched on'));
-    ok(secIds('chief-design-officer') === 'chief-design-officer-design-in-the-org,chief-design-officer-design-ops,chief-design-officer-design-system-sim,chief-design-officer-research-ops,chief-design-officer-measuring-design,chief-design-officer-accessibility,chief-design-officer-leadership,chief-design-officer-c-suite', 'Chief Design Officer sections in order (Phase 3 complete)');
+    ok(secIds('chief-design-officer') === 'chief-design-officer-design-in-the-org,chief-design-officer-design-ops,chief-design-officer-design-system-sim,chief-design-officer-research-ops,chief-design-officer-measuring-design,chief-design-officer-accessibility,chief-design-officer-leadership,chief-design-officer-c-suite,chief-design-officer-cases,chief-design-officer-role-plays', 'Chief Design Officer sections in order (Phase 4b)');
     ok(!BARE(await page.locator('main').textContent()), 'no bare colliding acronyms on the design lane');
     ok(BANK.kitVersion === 'v0.2.3', 'study-kit pinned to v0.2.3');
     ok(BANK.prefix.craft === 'NS' && BANK.prefix.run === 'NSN' && BANK.prefix.rp === 'NSL', 'id prefixes NS, NSN, NSL');
