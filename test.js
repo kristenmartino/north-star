@@ -12,7 +12,7 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = (() => { try { return require('playwright'); } catch (e) { return require('/opt/npm-tools/node_modules/playwright'); } })();
 const { overflow, shell, WIDTHS, SCHEMES } = require('./vendor/study-kit/widths.js');
-const PE = require('./math/portfolio.js');
+const PE = require('./math/portfolio.js'), DE = require('./math/designsystem.js');
 
 const SCRATCH = process.env.SCRATCH || require('os').tmpdir();
 // claude.ai serves the artifact body inside its own document; shell() reproduces that wrapper.
@@ -23,7 +23,8 @@ fs.writeFileSync(file, shell(body));
 const URL = 'file://' + file;
 const BANK = JSON.parse(/const BANK = (.*?);<\/script>/s.exec(html)[1]);
 const PFB = BANK.portfolio, PFD = PFB.data, PF_REFS = PE.refs(PFD), REF = k => PFB.ref.find(x => x.k === k);
-const OUTLINE = { pom1: [6, 15, 12], dio1: [5, 12, 10], psv1: [5, 12, 10], ppi1: [5, 12, 10], prm1: [4, 10, 8], pog1: [5, 12, 10], pmb1: [4, 10, 8], pcs1: [4, 10, 8] };
+const DSB = BANK.designsystem, DSD = DSB.data, DS_REFS = DE.refs(DSD), DREF = k => DSB.ref.find(x => x.k === k);
+const OUTLINE = { pom1: [6, 15, 12], dio1: [5, 12, 10], psv1: [5, 12, 10], ppi1: [5, 12, 10], prm1: [4, 10, 8], pog1: [5, 12, 10], pmb1: [4, 10, 8], pcs1: [4, 10, 8], dsy1: [5, 12, 10], rso1: [4, 10, 8], dms1: [4, 10, 8], axg1: [5, 12, 10], dlh1: [5, 12, 10], dcs1: [4, 10, 8] };
 const BARE = t => /\b(CDO|CRO|CPO|CCO)\b/.test(String(t).replace(/\((CDO|CRO|CPO|CCO)\)/g, ''));
 const NO_NATIVE = () => { for (const k of ['alert', 'confirm', 'prompt']) window[k] = () => { throw new Error('native ' + k + ' called'); }; };
 
@@ -65,6 +66,24 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     return (await page.locator('#pf-score .v').first().textContent()).trim();
   };
 
+  // Plays a design system plan (four choice codes) through the page; returns the debrief score text.
+  const playDs = async (page, plan, opts) => {
+    await go(page, '', '.lanebtn'); await go(page, '#run-nsn-2', '[data-act="ds-start"], [data-act="ds-lock"]');
+    if (await page.locator('[data-act="ds-start"]').count()) await act(page, 'ds-start');
+    for (let h = 1; h <= 4; h++) {
+      await page.waitForSelector('[data-act="ds-lock"]');
+      const c = DE.choice(plan[h - 1]);
+      await page.locator('[data-act="ds-people"][data-v="' + c.people + '"]').click();
+      if (c.people) await page.locator('[data-act="ds-focus"][data-v="' + c.focus + '"]').click();
+      if (opts && opts.reloadAt === h) { await page.reload(); await page.waitForSelector('[data-act="ds-lock"]');
+        ok((await page.locator('.playtop .meta').textContent()) === 'Half-year ' + h + ' of 4', 'design system: a reload mid-run keeps half-year ' + h);
+        ok(await page.locator('[data-act="ds-people"][data-v="' + c.people + '"]').getAttribute('aria-pressed') === 'true', 'design system: a reload keeps this half\'s team size'); }
+      await act(page, 'ds-lock');
+    }
+    await page.waitForSelector('#ds-score');
+    return (await page.locator('#ds-score .v').first().textContent()).trim();
+  };
+
   // ---- 1. every screen, every width, both themes (system scheme and the forced opposite theme)
   const lessonIds = [].concat(...BANK.decks.map(d => d.lessons.map(l => l.id)));
   for (const w of WIDTHS) for (const scheme of SCHEMES) {
@@ -87,12 +106,18 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     await go(page, '#run-nsn-1', '[data-act="pf-start"]'); await fit(page, tag + ' portfolio briefing');
     await act(page, 'pf-start'); await page.waitForSelector('.bet'); await fit(page, tag + ' portfolio quarter 1, over budget');
     await playPlan(page, REF('best').plan); await fit(page, tag + ' portfolio debrief');
+    await go(page, '#run-nsn-2', '[data-act="ds-start"]'); await fit(page, tag + ' design system briefing');
+    await act(page, 'ds-start'); await page.waitForSelector('[data-act="ds-lock"]'); await page.locator('[data-act="ds-people"][data-v="3"]').click(); await fit(page, tag + ' design system half-year 1');
+    await act(page, 'ds-lock'); await page.waitForSelector('#ds-sofar'); await fit(page, tag + ' design system half-year 2 with the table');
+    await act(page, 'ds-quit'); await page.waitForSelector('.cfm'); await page.locator('[data-cfm="ok"]').click(); await page.waitForSelector('[data-act="ds-start"]');
+    await playDs(page, DREF('best').plan); await fit(page, tag + ' design system debrief');
     await go(page, '', '.lanebtn');
     await act(page, 'theme', scheme === 'dark' ? 'light' : 'dark');
     ok(await page.evaluate(() => document.documentElement.getAttribute('data-theme')) === (scheme === 'dark' ? 'light' : 'dark'), tag + ' theme switch sets data-theme');
     await fit(page, tag + ' home, forced other theme');
-    for (const h of ['#lane-chief-product-officer', '#lane-chief-design-officer', '#run-nsn-1'].concat(BANK.decks.map(d => '#deck-' + d.id), lessonIds.slice(0, 2).map(id => '#lesson-' + id))) { await go(page, h); await fit(page, tag + ' forced other theme ' + h); }
+    for (const h of ['#lane-chief-product-officer', '#lane-chief-design-officer', '#run-nsn-1', '#run-nsn-2'].concat(BANK.decks.map(d => '#deck-' + d.id), lessonIds.slice(0, 2).map(id => '#lesson-' + id))) { await go(page, h); await fit(page, tag + ' forced other theme ' + h); }
     await go(page, '#run-nsn-1', '[data-act="pf-debrief"]'); await act(page, 'pf-debrief'); await page.waitForSelector('#pf-score'); await fit(page, tag + ' portfolio debrief, forced other theme');
+    await go(page, '#run-nsn-2', '[data-act="ds-debrief"]'); await act(page, 'ds-debrief'); await page.waitForSelector('#ds-score'); await fit(page, tag + ' design system debrief, forced other theme');
     await ctx.close();
   }
 
@@ -155,9 +180,12 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     ok(/last visited/.test(await page.locator('.lanebtn[data-id="chief-product-officer"]').textContent()), 'home marks the last lane');
     ok(/Saved on this device/.test(await page.locator('#prefs-saved').textContent()), 'save line without Claude');
     ok(BANK.craft.length === 0 && BANK.runs.length === 0 && BANK.roleplays.length === 0, 'Phase 1: no Craft packets or role-plays yet');
-    await go(page, '#lane-chief-design-officer', '.planrow');
+    await go(page, '#lane-chief-design-officer', '.secrow');
+    ok(await page.locator('.planrow').count() === BANK.planned['chief-design-officer'].length && BANK.planned['chief-design-officer'].length === 0, 'design lane: nothing left in Planned (Phase 3 complete)');
+    ok(await page.locator('a.itemrow[href="#run-nsn-2"]').count() === 1, 'the design lane lists the design system sim');
+    for (const d of BANK.decks) ok(await page.locator('a.itemrow[href="#deck-' + d.id + '"]').count() === (d.lane === 'chief-design-officer' ? 1 : 0), 'the design lane lists the decks of its own lane (' + d.id + ')');
     ok((await page.locator('.secrow[id]').evaluateAll(r => r.map(x => x.id))).join() === secIds('chief-design-officer'), 'Chief Design Officer sections and ids: ' + (secIds('chief-design-officer') || 'none until the decks are switched on'));
-    ok(BANK.decks.length === 0 || secIds('chief-design-officer') === 'chief-design-officer-design-in-the-org', 'with the decks switched on, the design lane holds the design in the org deck');
+    ok(secIds('chief-design-officer') === 'chief-design-officer-design-in-the-org,chief-design-officer-design-ops,chief-design-officer-design-system-sim,chief-design-officer-research-ops,chief-design-officer-measuring-design,chief-design-officer-accessibility,chief-design-officer-leadership,chief-design-officer-c-suite', 'Chief Design Officer sections in order (Phase 3 complete)');
     ok(!BARE(await page.locator('main').textContent()), 'no bare colliding acronyms on the design lane');
     ok(BANK.kitVersion === 'v0.2.3', 'study-kit pinned to v0.2.3');
     ok(BANK.prefix.craft === 'NS' && BANK.prefix.run === 'NSN' && BANK.prefix.rp === 'NSL', 'id prefixes NS, NSN, NSL');
@@ -254,6 +282,36 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     await ctx.close();
   }
 
+  // ---- 2d. the design system sim (NSN-2): reference plans through the page equal the engine; nobody hides the focus; reload; abandon
+  {
+    const { ctx, page } = await newPage();
+    ok(DSB.compared === 28561 && DS_REFS.n === 28561, 'design system: the build compared all 28,561 plans');
+    ok(DE.key(DREF('best').plan) === DE.key(DS_REFS.best.plan) && DS_REFS.ties === 1, 'design system: the bank\'s best plan is the engine\'s unique best');
+    await go(page, '#run-nsn-2', '[data-act="ds-start"]');
+    const brief = await page.locator('main').textContent();
+    ok(DSB.briefing.every(p => brief.indexOf(p) !== -1) && !BARE(brief), 'design system: briefing shown, no bare acronym');
+    await act(page, 'ds-start'); await page.waitForSelector('[data-act="ds-lock"]');
+    ok(await page.locator('[data-act="ds-focus"]').count() === 0 && /cover less/.test(await page.locator('main').textContent()), 'design system: with nobody on the team there is no focus to pick');
+    await page.locator('[data-act="ds-people"][data-v="2"]').click();
+    ok(await page.locator('[data-act="ds-focus"]').count() === 3 && (await page.locator('#ds-cost').textContent()).indexOf('$180,000') !== -1, 'design system: two people show three focuses and cost $180,000');
+    await act(page, 'ds-quit'); await page.waitForSelector('.cfm'); await page.locator('[data-cfm="ok"]').click(); await page.waitForSelector('[data-act="ds-start"]');
+    ok(!(await page.evaluate(() => { const g = window.__ns.ds.get('game'); return g && !g.done; })), 'design system: abandon discards the run');
+    for (const k of ['componentsOnly', 'bigTeam', 'noSupport', 'none', 'noA11y', 'best']) {
+      const s = await playDs(page, DREF(k).plan, k === 'bigTeam' ? { reloadAt: 3 } : null), want = DE.score(DE.play(DSD, DREF(k).plan), DS_REFS.vb).toFixed(1);
+      ok(s === want && want === DREF(k).score.toFixed(1), 'design system: the ' + k + ' plan scores ' + s + ' through the page (engine ' + want + ')');
+    }
+    ok(/You found the best plan/.test(await page.locator('#ds-verdict').textContent()), 'design system: the best plan scores 100.0');
+    const B = DE.play(DSD, DREF('best').plan), usd = v => '$' + Math.round(v).toLocaleString('en-US');
+    const rows = await page.locator('#ds-halves tbody tr').evaluateAll(r => r.map(x => [x.children[2].textContent, x.children[3].textContent]));
+    ok(rows.length === 5 && B.halves.every((h, i) => rows[i][0] === (Math.round(h.adopted * 10) / 10).toFixed(1) && rows[i][1] === usd(h.net)) && (await page.locator('#ds-halves tbody tr').nth(4).evaluate(x => x.children[2].textContent)) === usd(B.tail), 'design system: the half-year table equals the engine');
+    ok((await page.locator('#ds-compare tbody tr').count()) === DSB.ref.length + 1, 'design system: the comparison lists every reference plan and yours');
+    const dTxt = await page.locator('main').textContent();
+    ok(DSB.lesson.every(p => dTxt.indexOf(p) !== -1) && !BARE(dTxt), 'design system: the debrief shows every lesson paragraph, no bare acronym');
+    await act(page, 'ds-again'); await playDs(page, DREF('noSupport').plan);
+    ok((await page.locator('#ds-score .v').nth(3).textContent()).trim() === '100.0', 'design system: best so far keeps the higher score');
+    await ctx.close();
+  }
+
   // ---- 3. idle-write check (study-kit's method): a database that returns keys sorted; no writes once idle
   {
     const STORE = {};
@@ -281,7 +339,7 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     for (const doc of ['prefs', 'pf'].concat(D0 ? ['decks'] : [])) ok((n['data/users/u_loop/' + doc] || 0) >= 1, 'idle-write: ' + doc + ' document written (' + JSON.stringify(n) + ')');
     ok(D0 || !n['data/users/u_loop/decks'], 'idle-write: no decks document while there are no decks');
     ok(JSON.stringify(n2) === JSON.stringify(n), 'idle-write: no further writes once idle (' + JSON.stringify(n) + ' then ' + JSON.stringify(n2) + ')');
-    ok(!n['data/users/u_loop/craft'] && !n['data/users/u_loop/sims'], 'idle-write: empty Craft and Simulations documents are never written');
+    ok(!n['data/users/u_loop/craft'] && !n['data/users/u_loop/sims'] && !n['data/users/u_loop/ds'], 'idle-write: empty Craft, Simulations and design system documents are never written');
     const d = await page.evaluate(() => window.__docs['data/users/u_loop/prefs']);
     ok(d && d.prefs && d.prefs.lane && d.prefs.lane.v === 'chief-product-officer', 'idle-write: prefs hold the lane ' + JSON.stringify(d && d.prefs));
     ok(d && d.prefs && d.prefs.levels && d.prefs.levels.v.join() === 'vp,c-level', 'idle-write: prefs hold the level filter');

@@ -1,0 +1,25 @@
+{
+ "company": "Lattice Health",
+ "note": "Fictional. The simulation's assumptions, chosen to be plausible in shape; none is a benchmark. Eight product teams build Lattice Health's screens. The learner staffs a design system team for four half-years. Each half-year: team size 0 to 4 people, and one focus for the half: build components (coverage rises by build × people, capped at 1), support adoption (docs, office hours and migration help: adoption rises faster) or accessibility work (audits and fixes on the components: audited share rises by audit × people, capped at 1). With nobody on the team, coverage drifts down by decay (components fall behind the product). Adoption each half: a share of the teams not yet on the system joins, coverage × (base + perSupport × people on support). A team on the system gets the benefit on the share of its screens the system covers: delivery hours saved (hours × rate a half), consistency defects avoided (consistencyDefects × consistencyCost), and accessibility defects avoided on audited components (a11yDefects × a11yCost × audited share). Value = benefits over the four half-years plus the tail (two more half-years at the final state, with no team cost) minus team cost (person a half per person).",
+ "teams": 8,
+ "halves": 4,
+ "maxPeople": 4,
+ "focuses": [
+  { "id": "build", "name": "Build components", "short": "Build" },
+  { "id": "adopt", "name": "Support adoption", "short": "Adoption" },
+  { "id": "a11y", "name": "Accessibility work", "short": "Accessibility" }
+ ],
+ "build": "3/20",
+ "audit": "1/4",
+ "decay": "3/20",
+ "base": "1/20",
+ "perSupport": "3/20",
+ "hours": 1500,
+ "rate": 100,
+ "consistencyDefects": 10,
+ "consistencyCost": 1000,
+ "a11yDefects": 15,
+ "a11yCost": 5000,
+ "person": 90000,
+ "tail": 2
+}

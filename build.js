@@ -29,7 +29,7 @@ const bareAcronym = t => /\b(CDO|CRO|CPO|CCO)\b/.test(String(t).replace(/\((CDO|
 // Link ids use the dash form only (#lane-chief-product-officer, #stage-ns-1-1).
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const ORDER = 'chief-product-officer,chief-design-officer,chief-digital-officer';
-const SIM_ROUTES = ['#run-nsn-1'];
+const SIM_ROUTES = ['#run-nsn-1', '#run-nsn-2'];
 for (const ln of L.lanes) {
   if (!ID.test(ln.id)) errors.push('lane ' + ln.id + ': bad id');
   claim(ln.id, 'lane'); laneIds.push(ln.id);
@@ -70,7 +70,10 @@ const BLOOM = ['Remember', 'Understand', 'Apply', 'Analyze', 'Evaluate', 'Create
 const OUTLINE = { pom1: { counts: [3, 3, 3, 2, 2, 2], cards: 12 }, dio1: { counts: [3, 3, 2, 2, 2], cards: 10 },
   // Phase 2 (outline claude/north-star-phase2-proposal.md, approved Nov 29): the Chief Product Officer lane.
   psv1: { counts: [3, 3, 2, 2, 2], cards: 10 }, ppi1: { counts: [3, 3, 2, 2, 2], cards: 10 }, prm1: { counts: [3, 3, 2, 2], cards: 8 },
-  pog1: { counts: [3, 3, 2, 2, 2], cards: 10 }, pmb1: { counts: [3, 3, 2, 2], cards: 8 }, pcs1: { counts: [3, 3, 2, 2], cards: 8 } };
+  pog1: { counts: [3, 3, 2, 2, 2], cards: 10 }, pmb1: { counts: [3, 3, 2, 2], cards: 8 }, pcs1: { counts: [3, 3, 2, 2], cards: 8 },
+  // Phase 3 (outline claude/north-star-phase3-proposal.md, approved Nov 29): the Chief Design Officer lane.
+  dsy1: { counts: [3, 3, 2, 2, 2], cards: 10 }, rso1: { counts: [3, 3, 2, 2], cards: 8 }, dms1: { counts: [3, 3, 2, 2], cards: 8 },
+  axg1: { counts: [3, 3, 2, 2, 2], cards: 10 }, dlh1: { counts: [3, 3, 2, 2, 2], cards: 10 }, dcs1: { counts: [3, 3, 2, 2], cards: 8 } };
 const TIER = /\([^()]*\b(Read|Relayed|Inferred|Computed)\b[^()]*\)\s*$/;
 const words = s => String(s || '').trim().split(/\s+/).filter(Boolean).length;
 const outLink = k => { if (!OUT[k]) { errors.push('unknown outside link ' + k); return null; } return OUT[k]; };
@@ -228,6 +231,48 @@ const portfolio = (() => {
     ref: ['best', 'usage', 'sunk', 'none', 'everything'].map(k => ({ k, plan: R[k].plan, text: text(R[k].plan), valid: R[k].valid, overQ: R[k].overQ, over: R[k].over, spend: R[k].spend, value: R[k].value, score: R[k].score })) });
 })();
 
+// ---- Design system adoption (NSN-2): engine math/designsystem.js, checked against math/designsystem.py above. Every claim
+// the debrief makes is asserted here from the engine.
+const DS = require('./math/designsystem.js'), DSD = require('./data/designsystem.json'), DSC = require('./content/designsystem.js');
+claim(DSC.id, 'game'); GAMES.push(DSC.id);
+const designsystem = (() => {
+  const w = 'design system', R = mc.designsystem, B = R.best, P = DS.params(DSD), F = id => DSD.focuses.find(x => x.id === id);
+  const sc = r => DS.score(r, R.vb).toFixed(1), cnt = x => (Math.round(x * 10) / 10).toFixed(1), pct = x => Math.round(100 * x) + '%';
+  const halfText = h => h.people === 0 ? 'nobody' : h.people + (h.people === 1 ? ' person' : ' people') + ' on ' + F(h.focus).name.toLowerCase();
+  const planText = r => r.halves.map((h, i) => 'half-year ' + (i + 1) + ', ' + halfText(h)).join('; ');
+  const last = r => r.halves[r.halves.length - 1];
+  // Design rules: a unique best that uses every focus, is neither the full team every half nor doing nothing.
+  if (R.ties !== 1) errors.push(w + ': the best plan should be unique (' + R.ties + ' tie)');
+  const bf = B.halves.map(h => h.focus);
+  if (!(bf.indexOf('build') !== -1 && bf.indexOf('adopt') !== -1 && bf.indexOf('a11y') !== -1)) errors.push(w + ': the best plan should use all three focuses');
+  // Lesson 1: build, build, support, accessibility.
+  if (bf.join() !== 'build,build,adopt,a11y') errors.push(w + ' lesson 1: the best plan should build twice, then support adoption, then do accessibility work');
+  // Lesson 2: three people in half 2 finish coverage; four add nothing.
+  const alt = B.plan.slice(); alt[1] = DS.code(4, 'build'); const A4 = DS.play(DSD, alt);
+  if (!(B.halves[1].people === 3 && B.halves[1].coverage === 1 && A4.halves[1].coverage === 1 && Math.abs(A4.value - (R.vb - P.person)) < 1e-6)) errors.push(w + ' lesson 2: three people in half 2 should finish coverage, and a fourth should cost one salary and add nothing');
+  // Lesson 3: components only: coverage complete by half 2, few teams adopt, value below zero.
+  const CO = R.componentsOnly;
+  if (!(CO.halves[1].coverage === 1 && CO.value < 0 && last(CO).adopted < last(B).adopted / 2)) errors.push(w + ' lesson 3: components only should finish coverage by half 2, adopt few teams and lose money');
+  // Lesson 4: big team: more teams adopt than the best plan, coverage stuck below 1, scores well below the best.
+  const BT = R.bigTeam;
+  if (!(last(BT).adopted > last(B).adopted && last(BT).coverage < 1 && BT.value > 0 && BT.value < R.vb / 2)) errors.push(w + ' lesson 4: the big team should adopt more teams than the best plan with coverage below 100% and score under 50');
+  // Lesson 5: no support scores low; no accessibility spends its last half on support and scores below the best.
+  const NS = R.noSupport, NA = R.noA11y;
+  if (!(NS.value < BT.value && NA.halves[3].focus === 'adopt' && NA.plan.slice(0, 3).join() === B.plan.slice(0, 3).join() && NA.value < R.vb)) errors.push(w + ' lesson 5: the best no-support plan should score below the big team; the best no-accessibility plan should match the best for three half-years and support in the fourth');
+  // Lesson 6: swapping the last two halves is worse.
+  const SW = DS.play(DSD, [B.plan[0], B.plan[1], B.plan[3], B.plan[2]]);
+  if (!(SW.value < NA.value)) errors.push(w + ' lesson 6: accessibility before support should be worth less than never doing accessibility work');
+  if (!(+sc(CO) < 0 && +sc(NS) < +sc(BT) && +sc(BT) < +sc(NA) && +sc(NA) < 100)) errors.push(w + ': rounded scores lose their order');
+  const V = { company: DSD.company, teams: DSD.teams, person: usd0(DSD.person), maxPeople: DSD.maxPeople, nPlans: R.n.toLocaleString('en-US'), tail: DSD.tail,
+    bestText: planText(B), bestCost: usd0(B.cost), bestValue: usd0(B.value), bestAdopted: cnt(last(B).adopted), bestH2People: B.halves[1].people, alt4Value: usd0(A4.value),
+    coScore: sc(CO), coAdopted: cnt(last(CO).adopted), btScore: sc(BT), btAdopted: cnt(last(BT).adopted), btCoverage: pct(last(BT).coverage),
+    nsScore: sc(NS), naScore: sc(NA), a11yGain: usd0(R.vb - NA.value), swapValue: usd0(SW.value) };
+  const { out } = simText(DSC, V, w);
+  for (const x of DSD.focuses) if (bareAcronym(x.name)) errors.push(w + ': bare colliding acronym in focus ' + x.id);
+  const ref = k => ({ k, plan: R[k].plan, text: planText(R[k]), value: R[k].value, cost: R[k].cost, score: R[k].score });
+  return Object.assign(out, { data: DSD, vb: R.vb, n: R.n, compared: R.compared, ref: ['best', 'noA11y', 'bigTeam', 'noSupport', 'none', 'componentsOnly'].map(ref) });
+})();
+
 // Engines: no Craft packets or role-plays yet (Phase 4).
 const craft = loadCraft([], { dir: path.join(here, 'build', 'craft'), idPrefix: PREFIX.craft, lessonIds: lessonIdSet, takenIds: new Set() });
 errors.push(...craft.errors);
@@ -254,16 +299,16 @@ if (process.argv.includes('--record')) {
 
 const read = f => fs.readFileSync(path.join(here, f), 'utf8');
 const kitVersion = read('vendor/study-kit/VERSION').split('\n')[0].trim();
-const bank = { levels: L.levels, lanes: L.lanes, sections: L.sections, planned: L.planned, exam: L.exam, craft: craft.packets, runs: sims.runs, roleplays: sims.roleplays, kitVersion, prefix: PREFIX, decks: DECKS, portfolio };
+const bank = { levels: L.levels, lanes: L.lanes, sections: L.sections, planned: L.planned, exam: L.exam, craft: craft.packets, runs: sims.runs, roleplays: sims.roleplays, kitVersion, prefix: PREFIX, decks: DECKS, portfolio, designsystem };
 const LS = String.fromCharCode(0x2028), PS = String.fromCharCode(0x2029);
 const json = JSON.stringify(bank).replace(/<\//g, '<\\/').split(LS).join('\\u2028').split(PS).join('\\u2029');
 const tpl = read('index.src.html');
-for (const t of ['__BANK__', '__STUDY_KIT__', '__SHELL_CSS__', '__KIT_CSS__', '__PF_ENGINE__']) if (tpl.split(t).length !== 2) { console.error('template must contain one ' + t); process.exit(1); }
+for (const t of ['__BANK__', '__STUDY_KIT__', '__SHELL_CSS__', '__KIT_CSS__', '__PF_ENGINE__', '__DS_ENGINE__']) if (tpl.split(t).length !== 2) { console.error('template must contain one ' + t); process.exit(1); }
 const kit = read('vendor/study-kit/study-kit.js').replace(/<\//g, '<\\/');
-const pfEngine = read('math/portfolio.js').replace(/<\//g, '<\\/');
+const pfEngine = read('math/portfolio.js').replace(/<\//g, '<\\/'), dsEngine = read('math/designsystem.js').replace(/<\//g, '<\\/');
 const out = tpl.replace('__SHELL_CSS__', () => read('vendor/study-kit/shell.css')).replace('__KIT_CSS__', () => read('vendor/study-kit/study-kit.css'))
-  .replace('__STUDY_KIT__', () => kit).replace('__PF_ENGINE__', () => pfEngine).replace('__BANK__', () => json);
+  .replace('__STUDY_KIT__', () => kit).replace('__PF_ENGINE__', () => pfEngine).replace('__DS_ENGINE__', () => dsEngine).replace('__BANK__', () => json);
 fs.mkdirSync(path.join(here, 'build'), { recursive: true });
 fs.writeFileSync(path.join(here, 'build', 'index.html'), out);
 console.log('study-kit', kitVersion, '· lanes', laneIds.length, '(open: ' + L.lanes.filter(l => l.active).map(l => l.id).join(', ') + ') · sections', sectionIds.length,
-  '· decks', DECKS.map(d => d.id + ' ' + d.lessons.length + '/' + d.questions.length + '/' + d.cards.length + ' keys ' + d.keyPositions + ' longest ' + d.keyLongest).join(', ') || 'none', '· craft', craft.packets.length, '· runs', sims.runs.length, '· role-plays', sims.roleplays.length, '· portfolio', portfolio.ref.map(r => r.k + ' ' + r.plan.join('') + ' ' + (r.valid ? r.score.toFixed(1) : 'over budget in Q' + r.overQ)).join(' '), '(' + portfolio.nValid + ' of 15625 valid) · values checked', mc.n, '· bytes', Buffer.byteLength(out));
+  '· decks', DECKS.map(d => d.id + ' ' + d.lessons.length + '/' + d.questions.length + '/' + d.cards.length + ' keys ' + d.keyPositions + ' longest ' + d.keyLongest).join(', ') || 'none', '· craft', craft.packets.length, '· runs', sims.runs.length, '· role-plays', sims.roleplays.length, '· portfolio', portfolio.ref.map(r => r.k + ' ' + r.plan.join('') + ' ' + (r.valid ? r.score.toFixed(1) : 'over budget in Q' + r.overQ)).join(' '), '(' + portfolio.nValid + ' of 15625 valid) · design system', designsystem.ref.map(r => r.k + ' ' + DS.key(r.plan) + ' ' + r.score.toFixed(1)).join(' '), '· values checked', mc.n, '· bytes', Buffer.byteLength(out));

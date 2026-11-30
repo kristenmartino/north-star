@@ -77,14 +77,15 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
 <script>const BANK = __BANK__;</script>
 <script>__STUDY_KIT__</script>
 <script>__PF_ENGINE__</script>
+<script>__DS_ENGINE__</script>
 <script>
 (function () {
   'use strict';
-  const K = window.StudyKit, PE = window.PortfolioEngine, app = document.getElementById('app');
+  const K = window.StudyKit, PE = window.PortfolioEngine, DE = window.DesignSystemEngine, app = document.getElementById('app');
   const APP = 'north-star';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '\'': '&#39;' }[c]));
   const X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-  const LANES = BANK.lanes, SECTIONS = BANK.sections, PLANNED = BANK.planned, DECKS = BANK.decks, PFB = BANK.portfolio, PFD = PFB.data;
+  const LANES = BANK.lanes, SECTIONS = BANK.sections, PLANNED = BANK.planned, DECKS = BANK.decks, PFB = BANK.portfolio, PFD = PFB.data, DSB = BANK.designsystem, DSD = DSB.data;
   const laneById = id => LANES.find(l => l.id === id);
   const deckById = id => DECKS.find(d => d.id === id);
   const QS = {}, LESSONS = {}, CARDS = {};
@@ -93,7 +94,7 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
   let SCREEN = 'home', VIEW = {}, SAMPLE = null;
 
   // ---- stores (study-kit's save helper): prefs, deck progress, the portfolio sim. One document each under data/users/<uid>/.
-  const status = () => { for (const [id, st] of [['prefs-saved', prefs], ['deck-saved', decks], ['pf-saved', pf]]) { const el = document.getElementById(id); if (el && st) el.textContent = st.statusText(); } };
+  const status = () => { for (const [id, st] of [['prefs-saved', prefs], ['deck-saved', decks], ['pf-saved', pf], ['ds-saved', ds]]) { const el = document.getElementById(id); if (el && st) el.textContent = st.statusText(); } };
   const keep = ok => x => { const o = {}; if (!x || typeof x !== 'object') return o; for (const k in x) if (ok(k) && x[k] && typeof x[k] === 'object' && typeof x[k].ts === 'number') o[k] = JSON.parse(JSON.stringify(x[k])); return o; };
   const prefs = K.save.createStore({ localKey: APP + ':prefs:v1', doc: 'prefs', field: 'prefs', normalize: keep(k => k === 'lane' || k === 'levels'),
     onRemote() { if (SCREEN === 'home' || SCREEN === 'lane') host.keepScroll(); }, onStatus: () => status() });
@@ -103,7 +104,11 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
   // finished plan and the best score.
   const pf = K.save.createStore({ localKey: APP + ':pf:v1', doc: 'pf', field: 'pf', normalize: keep(k => /^(game|last|best)$/.test(k)),
     onRemote() { if (SCREEN === 'pf' || SCREEN === 'lane') host.keepScroll(); }, onStatus: () => status() });
-  prefs.loadLocal(); decks.loadLocal(); pf.loadLocal();
+  // The design system sim: the run in progress ('game': the half-year, the choices so far and this half's people and focus),
+  // the last finished plan and the best score.
+  const ds = K.save.createStore({ localKey: APP + ':ds:v1', doc: 'ds', field: 'ds', normalize: keep(k => /^(game|last|best)$/.test(k)),
+    onRemote() { if (SCREEN === 'ds' || SCREEN === 'lane') host.keepScroll(); }, onStatus: () => status() });
+  prefs.loadLocal(); decks.loadLocal(); pf.loadLocal(); ds.loadLocal();
 
   // ---- theme (this device only)
   const THEME_KEY = APP + ':theme';
@@ -343,7 +348,65 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
       '<article class="card prose" style="display:grid;gap:10px"><h2 class="ttl" style="font-size:18px">What the numbers say</h2>' + PFB.lesson.map(t => '<p>' + esc(t) + '</p>').join('') + readNext(PFB) + '</article>' +
       '<div class="row"><button class="btn btn-primary" data-act="pf-again">Try another plan</button><a class="btn" href="#lane-' + esc(simBack('#run-nsn-1')) + '">Back to the lane</a></div>' + foot() + '</main>';
   }
-  const SIMS = { '#run-nsn-1': { B: PFB, meta: () => pfMeta() } };
+
+  // ---- Design system adoption (NSN-2, app-side engine math/designsystem.js; Phase 3, approved Nov 29)
+  // game: { h: the half-year being decided (1-4), plan: the choice codes locked so far, people, focus: this half's choice }.
+  const DS_RV = 1, dsCur = v => v && v.rv === DS_RV ? v : undefined, FOC = DSD.focuses;
+  const dsGame = () => { const g = dsCur(ds.get('game'));
+    if (!g || g.done || !(g.h >= 1 && g.h <= 4) || !Array.isArray(g.plan) || g.plan.length !== g.h - 1 || g.plan.some(c => !(c >= 0 && c < DE.CHOICES))) return undefined;
+    const people = g.people >= 0 && g.people <= DSD.maxPeople ? g.people : 0, focus = FOC.some(x => x.id === g.focus) ? g.focus : FOC[0].id;
+    return { h: g.h, plan: g.plan.slice(), people, focus }; };
+  const dsSave = g => ds.put('game', { ts: Date.now(), rv: DS_RV, h: g.h, plan: g.plan, people: g.people, focus: g.focus });
+  const dsMeta = () => { const g = dsGame(), b = dsCur(ds.get('best')); return g ? 'In progress · half-year ' + g.h + ' of 4' : DSD.teams + ' teams · 4 half-years · up to ' + DSD.maxPeople + ' people' + (b ? ' · best ' + b.score.toFixed(1) : ''); };
+  const pct = x => Math.round(100 * x) + '%', cnt = x => (Math.round(x * 10) / 10).toFixed(1);
+  const focName = id => (FOC.find(x => x.id === id) || {}).name || '';
+  const halfLabel = hh => hh.people === 0 ? 'Nobody' : hh.people + ' · ' + focName(hh.focus);
+  function renderDs() {
+    const g = dsGame(), last = dsCur(ds.get('last'));
+    if (g) return renderDsHalf(g);
+    if (VIEW.debrief && last) return renderDsDebrief(last);
+    app.innerHTML = host.header(DSB.title, 'lane', simBack('#run-nsn-2'), 'Back to the lane', 'Draft') + '<main class="wrap" style="display:grid;gap:12px">' + briefCard(DSB) +
+      '<section class="card" style="display:grid;gap:10px"><div class="row"><button class="btn btn-primary" data-act="ds-start">Start half-year 1</button>' + (last ? '<button class="btn" data-act="ds-debrief">Last plan\'s debrief</button>' : '') + '</div>' +
+      '<p class="note" id="ds-saved">' + esc(ds.statusText()) + '</p></section>' + foot() + '</main>';
+  }
+  function renderDsHalf(g) {
+    const h = g.h, sofar = g.plan.length ? DE.play(DSD, g.plan.concat([0, 0, 0, 0]).slice(0, 4)).halves.slice(0, g.plan.length) : [], now = sofar[sofar.length - 1];
+    app.innerHTML = host.header(DSB.title, 'lane', simBack('#run-nsn-2'), 'Back to the lane', 'Half-year ' + h + ' of 4') + '<main class="wrap" style="display:grid;gap:12px">' +
+      '<section class="card" style="display:grid;gap:10px" aria-live="polite"><h2 class="ttl" style="font-size:18px">The system now</h2>' +
+      statRow('ds-state', [['Coverage', pct(now ? now.coverage : 0)], ['Audited', pct(now ? now.audited : 0)], ['Teams on it', cnt(now ? now.adopted : 0) + ' of ' + DSD.teams], ['Last half, net', now ? usd(now.net) : '—']]) + '</section>' +
+      (sofar.length ? '<section class="card scroll" style="padding:4px 8px"><table class="t" id="ds-sofar"><thead><tr><th>Half</th><th>Team</th><th>Coverage</th><th>Teams on it</th><th>Benefit</th><th>Cost</th></tr></thead><tbody>' +
+        sofar.map((x, i) => '<tr><td>H' + (i + 1) + '</td><td>' + esc(halfLabel(x)) + '</td><td>' + pct(x.coverage) + '</td><td>' + cnt(x.adopted) + '</td><td>' + usd(x.benefit) + '</td><td>' + usd(x.cost) + '</td></tr>').join('') + '</tbody></table></section>' : '') +
+      '<section class="card" style="display:grid;gap:10px"><h2 class="ttl" style="font-size:18px">Half-year ' + h + ': the team</h2>' +
+      '<div class="choices" role="group" aria-label="People on the team">' + Array.from({ length: DSD.maxPeople + 1 }, (_, p) => '<button class="tog" data-act="ds-people" data-v="' + p + '" aria-pressed="' + (g.people === p) + '">' + (p === 0 ? 'Nobody' : p + (p === 1 ? ' person' : ' people')) + '</button>').join('') + '</div>' +
+      (g.people ? '<div class="choices" role="group" aria-label="Focus for the half-year">' + FOC.map(x => '<button class="tog" data-act="ds-focus" data-v="' + esc(x.id) + '" aria-pressed="' + (g.focus === x.id) + '">' + esc(x.name) + '</button>').join('') + '</div>' : '<p class="note">With nobody on the team, the components fall behind the product and cover less.</p>') +
+      '<p class="note" id="ds-cost">This half-year\'s team costs ' + usd(g.people * DSD.person) + '.</p></section>' +
+      '<section class="card" style="display:grid;gap:8px"><div class="row"><button class="btn btn-primary" data-act="ds-lock">' + (h < 4 ? 'Lock in half-year ' + h : 'Lock in half-year 4 and see the result') + '</button><button class="btn btn-quiet" data-act="ds-quit">Abandon this run</button></div>' +
+      '<p class="note" id="ds-saved">' + esc(ds.statusText()) + '</p></section>' + foot() + '</main>';
+  }
+  function dsFinish(plan) {
+    const r = DE.play(DSD, plan), sc = DE.score(r, DSB.vb), b = dsCur(ds.get('best'));
+    ds.put('last', { ts: Date.now(), rv: DS_RV, plan });
+    if (!b || sc > b.score) ds.put('best', { ts: Date.now(), rv: DS_RV, score: sc });
+    ds.put('game', { ts: Date.now(), rv: DS_RV, done: true });
+    VIEW = { debrief: true };
+  }
+  const DS_NAMES = { best: 'Best plan', noA11y: 'Best plan with no accessibility work', bigTeam: 'Four people from day one, then support', noSupport: 'Best plan with no adoption support', none: 'Do nothing', componentsOnly: 'Full team building components every half' };
+  function renderDsDebrief(last) {
+    const plan = last.plan, r = DE.play(DSD, plan), sc = DE.score(r, DSB.vb), best = dsCur(ds.get('best')), B = DE.play(DSD, DSB.ref[0].plan);
+    const rows = [['You', r.value, r.cost, sc]].concat(DSB.ref.map(x => [DS_NAMES[x.k], x.value, x.cost, x.score])).sort((a, b) => b[3] - a[3]);
+    app.innerHTML = host.header('Debrief · ' + DSB.title, 'lane', simBack('#run-nsn-2'), 'Back to the lane', sc.toFixed(1)) + '<main class="wrap" style="display:grid;gap:12px">' +
+      '<section class="card" style="display:grid;gap:10px"><div class="row">' + draftChip(DSB) + '</div>' + statRow('ds-score', [['Your score', sc.toFixed(1)], ['Value after cost', usd(r.value)], ['Team cost', usd(r.cost)], ['Your best so far', best ? best.score.toFixed(1) : '—']]) +
+      '<p class="note" id="ds-verdict">' + (sc >= 100 - 1e-9 ? 'You found the best plan.' : 'The best plan is worth ' + usd(DSB.vb - r.value) + ' more after cost.') + '</p></section>' +
+      '<section aria-labelledby="dsh-h"><div class="section-h"><h2 id="dsh-h">Half-year by half-year</h2><span class="hint">You against the best plan</span></div><div class="card scroll" style="padding:4px 8px"><table class="t" id="ds-halves"><thead><tr><th>Half</th><th>Your team</th><th>Your teams on it</th><th>Your net</th><th>Best team</th><th>Best teams on it</th><th>Best net</th></tr></thead><tbody>' +
+      r.halves.map((x, i) => '<tr><td>H' + (i + 1) + '</td><td>' + esc(halfLabel(x)) + '</td><td>' + cnt(x.adopted) + '</td><td>' + usd(x.net) + '</td><td>' + esc(halfLabel(B.halves[i])) + '</td><td>' + cnt(B.halves[i].adopted) + '</td><td>' + usd(B.halves[i].net) + '</td></tr>').join('') +
+      '<tr><td>After</td><td colspan="2">' + DSD.tail + ' more half-years</td><td>' + usd(r.tail) + '</td><td colspan="2"></td><td>' + usd(B.tail) + '</td></tr></tbody></table></div></section>' +
+      '<section class="card scroll" style="padding:4px 8px"><table class="t" id="ds-compare"><thead><tr><th>Plan</th><th>Value after cost</th><th>Team cost</th><th>Score</th></tr></thead><tbody>' +
+      rows.map(x => '<tr' + (x[0] === 'You' ? ' style="font-weight:700"' : '') + '><td>' + esc(x[0]) + '</td><td>' + usd(x[1]) + '</td><td>' + usd(x[2]) + '</td><td>' + x[3].toFixed(1) + '</td></tr>').join('') + '</tbody></table>' +
+      '<ul class="src" style="margin:8px 0">' + DSB.ref.map(x => '<li><b>' + esc(DS_NAMES[x.k]) + ':</b> ' + esc(x.text) + '</li>').join('') + '</ul></section>' +
+      '<article class="card prose" style="display:grid;gap:10px"><h2 class="ttl" style="font-size:18px">What the numbers say</h2>' + DSB.lesson.map(t => '<p>' + esc(t) + '</p>').join('') + readNext(DSB) + '</article>' +
+      '<div class="row"><button class="btn btn-primary" data-act="ds-again">Try another plan</button><a class="btn" href="#lane-' + esc(simBack('#run-nsn-2')) + '">Back to the lane</a></div>' + foot() + '</main>';
+  }
+  const SIMS = { '#run-nsn-1': { B: PFB, meta: () => pfMeta() }, '#run-nsn-2': { B: DSB, meta: () => dsMeta() } };
 
   function foot() {
     const t = theme();
@@ -351,7 +414,7 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
       '<p>Engines: study-kit ' + esc(BANK.kitVersion) + '. Claude grading and role-plays work when this page is open in Claude; everything else works without it.</p></footer>';
   }
 
-  const SCREENS = Object.assign({ home: renderHome, lane: renderLane, deck: renderDeck, lesson: renderLesson, practice: renderPractice, cards: renderCards, pf: renderPf }, craft.screens, sims.screens);
+  const SCREENS = Object.assign({ home: renderHome, lane: renderLane, deck: renderDeck, lesson: renderLesson, practice: renderPractice, cards: renderCards, pf: renderPf, ds: renderDs }, craft.screens, sims.screens);
   const ACT = Object.assign({
     home() { history.replaceState(null, '', location.pathname + location.search); host.go('home', {}); },
     lane(t) { const l = laneById(t.dataset.id); if (!l || !l.active) return; prefs.put('lane', { ts: Date.now(), v: l.id }); history.replaceState(null, '', '#lane-' + l.id); host.go('lane', { id: l.id }); },
@@ -377,7 +440,16 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
       g.q++; g.fund = g.stop.map(s => !s); pfSave(g); host.render(); window.scrollTo(0, 0); },
     'pf-quit'() { host.confirm('Abandon this run?', 'Your choices so far are discarded.', 'Abandon', () => { pf.put('game', { ts: Date.now(), rv: PF_RV, done: true }); host.go('pf', {}); }); },
     'pf-debrief'() { host.go('pf', { debrief: true }); },
-    'pf-again'() { host.go('pf', {}); }
+    'pf-again'() { host.go('pf', {}); },
+    'ds-start'() { dsSave({ h: 1, plan: [], people: 0, focus: FOC[0].id }); host.go('ds', {}); },
+    'ds-people'(t) { const g = dsGame(); if (!g) return; g.people = +t.dataset.v; dsSave(g); host.keepScroll(); },
+    'ds-focus'(t) { const g = dsGame(); if (!g || !g.people) return; g.focus = t.dataset.v; dsSave(g); host.keepScroll(); },
+    'ds-lock'() { const g = dsGame(); if (!g) return; g.plan.push(DE.code(g.people, g.people ? g.focus : null));
+      if (g.h === 4) { dsFinish(g.plan); return host.go('ds', { debrief: true }); }
+      g.h++; dsSave(g); host.render(); window.scrollTo(0, 0); },
+    'ds-quit'() { host.confirm('Abandon this run?', 'Your choices so far are discarded.', 'Abandon', () => { ds.put('game', { ts: Date.now(), rv: DS_RV, done: true }); host.go('ds', {}); }); },
+    'ds-debrief'() { host.go('ds', { debrief: true }); },
+    'ds-again'() { host.go('ds', {}); }
   }, craft.actions, sims.actions);
   function render() { (SCREENS[SCREEN] || renderHome)(); }
 
@@ -390,6 +462,7 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
     if ((m = /^#practice-([a-z0-9-]+)$/.exec(h || '')) && deckById(m[1])) { const d = deckById(m[1]); host.go('practice', { deck: d.id, ids: practiceSet(d), i: 0, picks: {} }); return true; }
     if ((m = /^#lesson-([a-z][a-z0-9]*-\d+)$/.exec(h || '')) && LESSONS[m[1]]) { host.go('lesson', { id: m[1] }); return true; }
     if (h === '#run-nsn-1') { host.go('pf', {}); return true; }
+    if (h === '#run-nsn-2') { host.go('ds', {}); return true; }
     return craft.route(h) || sims.route(h);
   }
   document.addEventListener('click', e => { const t = e.target.closest('[data-act]'); if (!t || t.disabled) return; const fn = ACT[t.dataset.act]; if (fn) fn(t, e); });
@@ -408,10 +481,10 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
     try { const fn = await C.use('sample'); if (typeof fn === 'function') { SAMPLE = fn; if (SCREEN !== 'home' && SCREEN !== 'lane') host.keepScroll(); } } catch (e) { /* not granted */ }
     try {
       const db = await C.use('db'), user = await C.use('user'), uid = user && await user.id();
-      if (db && uid) { prefs.attach(db, uid); decks.attach(db, uid); pf.attach(db, uid); craft.attach(db, uid); sims.attach(db, uid); if (SCREEN === 'home' || SCREEN === 'lane') host.keepScroll(); }
+      if (db && uid) { prefs.attach(db, uid); decks.attach(db, uid); pf.attach(db, uid); ds.attach(db, uid); craft.attach(db, uid); sims.attach(db, uid); if (SCREEN === 'home' || SCREEN === 'lane') host.keepScroll(); }
     } catch (e) { /* saved on this device only */ }
   })();
-  window.__ns = { craft, sims, prefs, decks, pf, host };
+  window.__ns = { craft, sims, prefs, decks, pf, ds, host };
 })();
 </script>
 </body>
