@@ -324,7 +324,7 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
     pf.put('game', { ts: Date.now(), rv: PF_RV, done: true });
     VIEW = { debrief: true };
   }
-  const PF_NAMES = { best: 'Best plan', usage: 'Stop at the first flat usage number', sunk: 'Keep everything that started well', none: 'Fund nothing', everything: 'Fund everything' };
+  const PF_NAMES = { best: 'Best plan', usage: 'Stop at the first flat usage number', sunk: 'Keep every bet whose first usage was up', none: 'Fund nothing', everything: 'Fund everything' };
   const funded = s => s === 1 ? 'never' : s === 5 ? 'all 4' : String(s - 1);
   function renderPfDebrief(last) {
     const plan = last.plan, r = PE.play(PFD, plan), sc = PE.score(r, PFB.v0, PFB.vb), best = pfCur(pf.get('best')), B = PE.play(PFD, PFB.ref[0].plan);

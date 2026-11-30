@@ -194,6 +194,8 @@ const portfolio = (() => {
   const q3Add = t.value[3] - t.value[2], q4Add = t.value[4] - t.value[3];
   if (!(q3Add < t.cost[2] && q4Add < t.cost[3] && t.value[2] - t.cost[0] - t.cost[1] > t.value[1] - t.cost[0])) errors.push(w + ' lesson 3: quarters 3 and 4 of ' + TRAP + ' should each add less than they cost, and quarter 2 more');
   if (!(at(R.sunk.plan, TRAP) === 5 && R.sunk.valid && R.sunk.score < R.usage.score)) errors.push(w + ' lesson 3: the keep-what-started-well plan should fund ' + TRAP + ' to the end, fit the budget and score below the usage plan');
+  // Lesson 3 names the rule: the sunk plan funds to the end exactly the bets whose first usage signal is up, which leaves out the slow starter and the dud.
+  if (!bets.every((b, i) => (R.sunk.plan[i] === 5) === (b.signals[0][0] === 'up') && (R.sunk.plan[i] === 5 || R.sunk.plan[i] === 1)) || bets.filter(b => b.signals[0][0] !== 'up').map(b => b.id).join() !== [SLOW, DUD].join()) errors.push(w + ' lesson 3: the sunk plan should fund to the end exactly the bets whose first usage is up (all but ' + SLOW + ' and ' + DUD + ')');
   // Lesson 4: the slow starter: flat usage in its first two signals, best funded to the end; the usage plan drops it and keeps the trap one quarter long.
   const slowNet = PF.betResult(sl, 5).net;
   if (!(sl.signals[0][0] !== 'up' && sl.signals[1][0] !== 'up' && sl.signals[2][0] === 'up' && slowNet > 0 && [1, 2, 3, 4].every(s => PF.betResult(sl, s).net < slowNet))) errors.push(w + ' lesson 4: ' + SLOW + ' should show flat usage twice, then rise, and be worth most funded to the end');
