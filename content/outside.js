@@ -6,7 +6,8 @@ const DR = 'https://claude.ai/artifact/1kZMmGtxwBPidFEo3Uwfea',   // Dry Run
   GC = 'https://claude.ai/artifact/FA9wJXoytrZgYyirLzyhtC',        // Going Concern
   IA = 'https://claude.ai/artifact/QYnRq1waW4tqzRKHHVBD7H',        // Inspect & Adapt
   RR = 'https://claude.ai/artifact/KykV6ysX5EGn7ayaYZt6xy',        // Run Rate
-  BR = 'https://claude.ai/artifact/QbeJDU4G7k8QAM4pEM5DJw';        // Blast Radius
+  BR = 'https://claude.ai/artifact/QbeJDU4G7k8QAM4pEM5DJw',         // Blast Radius
+  CO = 'https://claude.ai/artifact/N2VEiETpzMSibw2kviFcvN';        // Corner Office
 // Phase 2 links. Dry Run card ids Read in dry-run-app decks/pa_cards.py (order gives the number; Run Rate's links to
 // LC-03..08 and EN-01 use the same numbering); Going Concern deck keys in tools/decks.py; Run Rate deck ids in its
 // lanes.js; Blast Radius lesson ids in content/board.js (local clone 8689fba). All Nov 29.
@@ -44,7 +45,12 @@ module.exports = {
   'br-ts-5': ['Blast Radius: Modernization sequencing: strangler fig, rewrite, retire (ts-5)', BR + '#lesson-ts-5'],
   'br-pc-3': ['Blast Radius: ADKAR: how one person changes (pc-3)', BR + '#lesson-pc-3'],
   'br-pc-4': ['Blast Radius: The ACMP Standard for change management (pc-4)', BR + '#lesson-pc-4'],
-  'rr-dl1': ['Run Rate: Delivering the value offering (dl1)', RR + '#deck-dl1']
+  'rr-dl1': ['Run Rate: Delivering the value offering (dl1)', RR + '#deck-dl1'],
+  // Shared first 90 days module (approved Dec 1): its home is Corner Office. Packet CX-1 Read in content/craft/cx-1.js and
+  // lesson fnd1-1 in content/fnd1.js (corner-office origin/main a3489cd, Dec 1); routes #packet-<slug> (study-kit) and
+  // #lesson-<id> (its index.src.html). NS-1 links them.
+  'co-cx-1': ['Corner Office: First 90 days as CEO, the shared first 90 days module (CX-1)', CO + '#packet-cx-1'],
+  'co-fnd1-1': ['Corner Office: Reading the situation: start-up, turnaround, realignment and sustaining success (fnd1-1)', CO + '#lesson-fnd1-1']
 };
 // The app bases, for entries added later: e.g. 'dr-fn-08': ['Dry Run: CAC payback (FN-08)', DR + '#dk-fn-08'].
-Object.defineProperty(module.exports, 'BASES', { value: { DR, GC, IA, RR, BR }, enumerable: false });
+Object.defineProperty(module.exports, 'BASES', { value: { DR, GC, IA, RR, BR, CO }, enumerable: false });

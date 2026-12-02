@@ -114,6 +114,12 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     await page.goto(URL + '#craft'); await page.waitForTimeout(150); await fit(page, tag + ' craft list');
     await page.goto(URL + '#sims'); await page.waitForTimeout(150); await fit(page, tag + ' sims list');
     for (const p of BANK.craft) { await page.goto(URL + '#packet-' + p.id.toLowerCase()); await page.waitForTimeout(150); await fit(page, tag + ' packet ' + p.id); }
+    // NS-1 links Corner Office's shared first 90 days module (Dec 1): CX-1 and fnd1-1 in a Read next card; the other packets have none.
+    await page.goto(URL + '#packet-ns-1'); await page.waitForTimeout(250);
+    const ns1Out = await page.locator('main .pkread a').evaluateAll(a => a.map(x => x.getAttribute('href')));
+    ok(ns1Out.join() === 'https://claude.ai/artifact/N2VEiETpzMSibw2kviFcvN#packet-cx-1,https://claude.ai/artifact/N2VEiETpzMSibw2kviFcvN#lesson-fnd1-1', 'NS-1 links Corner Office CX-1 and fnd1-1 ' + ns1Out.join());
+    await page.goto(URL + '#packet-ns-2'); await page.waitForTimeout(250);
+    ok(await page.locator('main .pkread').count() === 0, 'NS-2 has no Read next card');
     for (const r of BANK.roleplays) { await page.goto(URL + '#rp-' + r.id.toLowerCase()); await page.waitForTimeout(150); await fit(page, tag + ' role-play ' + r.id); }
     for (const d of BANK.decks) {
       await go(page, '#deck-' + d.id, '.itemrow'); await fit(page, tag + ' deck ' + d.id);
