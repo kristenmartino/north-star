@@ -4,6 +4,8 @@
 const FACTS = 'Every figure used traces to the packet or is labelled an assumption';
 module.exports = { id: 'NS-1', file: 'ns-1-first-90-days.md', status: 'Draft', lane: 'chief-product-officer', section: 'cases', levels: ['director', 'vp', 'c-level'],
   kind: 'Operating case', title: 'First 90 days as Chief Product Officer: a messy roadmap, three competing priorities, no metrics', role: 'Chief Product Officer',
+  // Read next on the packet page: the shared first 90 days module in Corner Office (approved Dec 1).
+  outside: ['co-cx-1', 'co-fnd1-1'],
   stages: [
     { id: 'NS-1.1', level: 'director', title: 'Roadmap against real capacity', parts: [1], model: ['Stage 1', 'Capacity'], lessons: ['pom1-6', 'prm1-3'],
       checklist: ['Total capacity {{ns1.cap}} team-weeks, {{ns1.ktlo}} of them keep-the-lights-on, {{ns1.avail}} free', 'Requested {{ns1.ask}} team-weeks, {{ns1.over}} over', 'Says the cover note\'s {{ns1.draftOver}} leaves out keep-the-lights-on work', 'Shows trimming the small requests frees at most {{ns1.oWk}}, {{ns1.oContract}} of them contracted', 'Concludes one of the three large items must shrink or move', FACTS] },

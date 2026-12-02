@@ -483,6 +483,13 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
       '<p>Engines: study-kit ' + esc(BANK.kitVersion) + '. Claude grading and role-plays work when this page is open in Claude; everything else works without it.</p></footer>';
   }
 
+  // A packet's outside links (e.g. NS-1 to Corner Office's shared first 90 days module, Dec 1) as a Read next card under
+  // the kit's packet page. The kit draws the page; this adds the card after it.
+  const kitPacket = craft.screens.packet;
+  craft.screens.packet = () => {
+    kitPacket(); const p = BANK.craft.find(x => x.id === VIEW.packet), m = app.querySelector('main');
+    if (SCREEN === 'packet' && p && p.outside && p.outside.length && m) m.insertAdjacentHTML('beforeend', '<section class="card prose pkread" style="display:grid;gap:10px">' + readNext({ links: [], outside: p.outside, sources: [] }) + '</section>');
+  };
   const SCREENS = Object.assign({ home: renderHome, lane: renderLane, deck: renderDeck, lesson: renderLesson, practice: renderPractice, cards: renderCards, pf: renderPf, ds: renderDs, dt: renderDt }, craft.screens, sims.screens);
   const ACT = Object.assign({
     home() { history.replaceState(null, '', location.pathname + location.search); host.go('home', {}); },
