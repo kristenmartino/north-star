@@ -483,12 +483,12 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
       '<p>Engines: study-kit ' + esc(BANK.kitVersion) + '. Claude grading and role-plays work when this page is open in Claude; everything else works without it.</p></footer>';
   }
 
-  // A packet's outside links (e.g. NS-1 to Corner Office's shared first 90 days module, Dec 1) as a Read next card under
-  // the kit's packet page. The kit draws the page; this adds the card after it.
+  // A packet's outside links (e.g. NS-1 to Corner Office's shared first 90 days module, Dec 1) as a card under the kit's
+  // packet page, headed and marked up like the lesson pages' outside-link list. The kit draws the page; this adds the card after it.
   const kitPacket = craft.screens.packet;
   craft.screens.packet = () => {
     kitPacket(); const p = BANK.craft.find(x => x.id === VIEW.packet), m = app.querySelector('main');
-    if (SCREEN === 'packet' && p && p.outside && p.outside.length && m) m.insertAdjacentHTML('beforeend', '<section class="card prose pkread" style="display:grid;gap:10px">' + readNext({ links: [], outside: p.outside, sources: [] }) + '</section>');
+    if (SCREEN === 'packet' && p && p.outside && p.outside.length && m) m.insertAdjacentHTML('beforeend', '<section class="card prose pkread" style="display:grid;gap:10px"><h3 class="k">Linked from the other apps</h3><ul class="src">' + p.outside.map(x => '<li><a href="' + esc(x[1]) + '" target="_blank" rel="noopener">' + esc(x[0]) + '</a></li>').join('') + '</ul></section>');
   };
   const SCREENS = Object.assign({ home: renderHome, lane: renderLane, deck: renderDeck, lesson: renderLesson, practice: renderPractice, cards: renderCards, pf: renderPf, ds: renderDs, dt: renderDt }, craft.screens, sims.screens);
   const ACT = Object.assign({
